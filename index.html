@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>نظام إدارة شركة Sky</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        (function setTailwindConfig() {
+            if (typeof window.tailwind !== 'undefined') {
+                window.tailwind.config = {
+                    darkMode: 'class',
+                    theme: {
+                        extend: {
+                            colors: {
+                                brand: { blue: '#0B1E36', yellow: '#F59E0B' }
+                            }
+                        }
+                    }
+                };
+            } else {
+                setTimeout(setTailwindConfig, 50);
+            }
+        })();
+    </script>
+    <style>
+        /* ===== جميع الأنماط الأصلية (محفوظة 100%) ===== */
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Cairo', sans-serif; background: #f5f7fb; transition: background 0.3s ease; }
+        .dark body { background: #0c111b; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+
+        .sidebar { background: #0B1E36; transition: all 0.3s ease; width: 260px; min-height: 100vh; display: flex; flex-direction: column; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 30; }
+        .sidebar-logo { padding: 1.75rem 1.5rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; gap: 0.75rem; }
+        .sidebar-logo i { font-size: 2rem; color: #f59e0b; }
+        .sidebar-logo span { font-size: 1.4rem; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
+        .sidebar-logo span small { color: #f59e0b; font-weight: 700; }
+        .sidebar-nav { padding: 1.25rem 0.75rem; flex: 1; display: flex; flex-direction: column; gap: 0.25rem; }
+        .sidebar-btn { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: 0.75rem; font-size: 0.9rem; font-weight: 600; color: #94a3b8; transition: all 0.2s ease; cursor: pointer; border: none; background: transparent; width: 100%; text-align: right; }
+        .sidebar-btn i { font-size: 1.1rem; width: 1.5rem; text-align: center; flex-shrink: 0; }
+        .sidebar-btn:hover { background: rgba(255,255,255,0.06); color: #f1f5f9; }
+        .sidebar-btn.active { background: rgba(245,158,11,0.12); color: #f59e0b; border-right: 3px solid #f59e0b; }
+        .sidebar-footer { padding: 1rem 1.25rem 1.5rem; border-top: 1px solid rgba(255,255,255,0.06); }
+        .sidebar-footer .logout-btn { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1rem; border-radius: 0.75rem; font-size: 0.9rem; font-weight: 600; color: #f87171; transition: all 0.2s ease; cursor: pointer; border: none; background: transparent; width: 100%; text-align: right; }
+        .sidebar-footer .logout-btn:hover { background: rgba(248,113,113,0.12); color: #fca5a5; }
+
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; min-height: 100vh; padding: 1.25rem 1.5rem 2rem; overflow-y: auto; background: #f5f7fb; transition: background 0.3s ease; }
+        .dark .main-wrapper { background: #0c111b; }
+
+        .top-header { display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 0.9rem 1.5rem; border-radius: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 1.5rem; border: 1px solid #f1f5f9; transition: all 0.3s ease; }
+        .dark .top-header { background: #141e2f; border-color: #1e293b; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+        .top-header .page-title h1 { font-size: 1.4rem; font-weight: 800; color: #0f172a; letter-spacing: -0.3px; }
+        .dark .top-header .page-title h1 { color: #f1f5f9; }
+        .top-header .page-title p { font-size: 0.75rem; color: #94a3b8; font-weight: 600; margin-top: 0.1rem; }
+        .top-header .header-actions { display: flex; align-items: center; gap: 0.75rem; }
+        .top-header .header-actions .user-badge { display: flex; align-items: center; gap: 0.75rem; padding-right: 0.75rem; border-right: 1px solid #e2e8f0; }
+        .dark .top-header .header-actions .user-badge { border-color: #1e293b; }
+        .top-header .header-actions .user-badge .user-info .name { font-size: 0.85rem; font-weight: 700; color: #0f172a; }
+        .dark .top-header .header-actions .user-badge .user-info .name { color: #f1f5f9; }
+        .top-header .header-actions .user-badge .user-info .role { font-size: 0.65rem; color: #94a3b8; font-weight: 600; }
+        .top-header .header-actions .avatar { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #2563eb; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 0.9rem; flex-shrink: 0; }
+        .theme-toggle { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: none; background: #f1f5f9; color: #475569; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; transition: all 0.2s ease; }
+        .dark .theme-toggle { background: #1e293b; color: #f59e0b; }
+        .theme-toggle:hover { transform: scale(1.05); }
+
+        .section-card { background: #ffffff; border-radius: 1.25rem; padding: 1.5rem 1.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid #f1f5f9; transition: all 0.3s ease; margin-bottom: 1.5rem; }
+        .dark .section-card { background: #141e2f; border-color: #1e293b; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+
+        .period-tabs { display: inline-flex; background: #f1f5f9; border-radius: 0.75rem; padding: 0.2rem; gap: 0.15rem; margin-bottom: 1.25rem; }
+        .dark .period-tabs { background: #1e293b; }
+        .period-tabs button { padding: 0.45rem 1.25rem; border-radius: 0.6rem; font-size: 0.75rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s ease; background: transparent; color: #64748b; }
+        .dark .period-tabs button { color: #94a3b8; }
+        .period-tabs button.active { background: #ffffff; color: #2563eb; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .dark .period-tabs button.active { background: #0f172a; color: #f59e0b; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        .period-tabs button:hover:not(.active) { color: #0f172a; }
+        .dark .period-tabs button:hover:not(.active) { color: #f1f5f9; }
+
+        .day-date-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; background: #f8fafc; padding: 0.7rem 1.25rem; border-radius: 1rem; border: 1px solid #f1f5f9; margin-bottom: 1.25rem; }
+        .dark .day-date-bar { background: #0f172a; border-color: #1e293b; }
+        .day-date-bar .field { display: flex; align-items: center; gap: 0.4rem; }
+        .day-date-bar .field label { font-size: 0.65rem; font-weight: 700; color: #94a3b8; display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+        .day-date-bar .field input { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.6rem; padding: 0.4rem 0.75rem; font-size: 0.8rem; font-weight: 600; color: #0f172a; outline: none; transition: all 0.2s ease; width: auto; min-width: 100px; }
+        .dark .day-date-bar .field input { background: #141e2f; border-color: #1e293b; color: #f1f5f9; }
+        .day-date-bar .field input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+        .dark .day-date-bar .field input:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.15); }
+        .day-date-bar .info-hint { font-size: 0.65rem; color: #94a3b8; display: flex; align-items: center; gap: 0.3rem; margin-right: auto; }
+        .btn-save-day { background: #0B1E36; color: #f59e0b; border: none; padding: 0.4rem 1.25rem; border-radius: 0.6rem; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.2s ease; }
+        .btn-save-day:hover { background: #162d4a; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(11,30,54,0.3); }
+        .dark .btn-save-day { background: #1e293b; color: #f59e0b; }
+        .dark .btn-save-day:hover { background: #2d3a4f; }
+        .btn-save-day:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        .section-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
+        .section-header .title-group h2 { font-size: 1.15rem; font-weight: 800; color: #0f172a; }
+        .dark .section-header .title-group h2 { color: #f1f5f9; }
+        .section-header .title-group p { font-size: 0.8rem; color: #94a3b8; font-weight: 500; margin-top: 0.1rem; }
+        .section-header .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+        .search-box { position: relative; min-width: 180px; }
+        .search-box input { width: 100%; padding: 0.5rem 2.2rem 0.5rem 0.9rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; background: #ffffff; font-size: 0.8rem; outline: none; transition: all 0.2s ease; color: #0f172a; }
+        .dark .search-box input { background: #0f172a; border-color: #1e293b; color: #f1f5f9; }
+        .search-box input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+        .dark .search-box input:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.12); }
+        .search-box i { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.85rem; }
+        .btn-primary { background: #2563eb; color: #fff; border: none; padding: 0.5rem 1.1rem; border-radius: 0.75rem; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+        .btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(37,99,235,0.3); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-secondary { background: #f1f5f9; color: #475569; border: none; padding: 0.5rem 1.1rem; border-radius: 0.75rem; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.2s ease; }
+        .dark .btn-secondary { background: #1e293b; color: #e2e8f0; }
+        .btn-secondary:hover { background: #e2e8f0; }
+        .dark .btn-secondary:hover { background: #2d3a4f; }
+        .btn-danger { background: #ef4444; color: #fff; border: none; padding: 0.5rem 1.1rem; border-radius: 0.75rem; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.2s ease; }
+        .btn-danger:hover { background: #dc2626; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(239,68,68,0.3); }
+
+        .table-wrap { overflow-x: auto; border-radius: 1rem; border: 1px solid #f1f5f9; }
+        .dark .table-wrap { border-color: #1e293b; }
+        .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .table-wrap thead { background: #f8fafc; border-bottom: 1px solid #f1f5f9; }
+        .dark .table-wrap thead { background: #0f172a; border-color: #1e293b; }
+        .table-wrap thead th { padding: 0.75rem 0.9rem; text-align: center; font-weight: 700; color: #64748b; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.3px; }
+        .dark .table-wrap thead th { color: #94a3b8; }
+        .table-wrap tbody tr { border-bottom: 1px solid #f1f5f9; transition: background 0.15s ease; }
+        .dark .table-wrap tbody tr { border-color: #1e293b; }
+        .table-wrap tbody tr:hover { background: #f8fafc; }
+        .dark .table-wrap tbody tr:hover { background: #0f172a; }
+        .table-wrap tbody td { padding: 0.7rem 0.9rem; text-align: center; vertical-align: middle; color: #1e293b; }
+        .dark .table-wrap tbody td { color: #e2e8f0; }
+        .table-wrap tbody td .name-link { font-weight: 700; color: #2563eb; cursor: pointer; transition: color 0.2s ease; }
+        .dark .table-wrap tbody td .name-link { color: #60a5fa; }
+        .table-wrap tbody td .name-link:hover { color: #1d4ed8; text-decoration: underline; }
+        .dark .table-wrap tbody td .name-link:hover { color: #93bbfc; }
+
+        .badge { display: inline-block; padding: 0.2rem 0.75rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 700; transition: all 0.2s ease; }
+        .badge-green { background: #dcfce7; color: #166534; }
+        .dark .badge-green { background: rgba(34,197,94,0.15); color: #4ade80; }
+        .badge-red { background: #fee2e2; color: #991b1b; }
+        .dark .badge-red { background: rgba(239,68,68,0.15); color: #f87171; }
+        .badge-yellow { background: #fef9c3; color: #854d0e; }
+        .dark .badge-yellow { background: rgba(234,179,8,0.15); color: #fbbf24; }
+        .badge-blue { background: #dbeafe; color: #1e40af; }
+        .dark .badge-blue { background: rgba(59,130,246,0.15); color: #60a5fa; }
+        .badge-amber { background: #fef3c7; color: #92400e; }
+        .dark .badge-amber { background: rgba(245,158,11,0.15); color: #fbbf24; }
+        .badge-purple { background: #ede9fe; color: #5b21b6; }
+        .dark .badge-purple { background: rgba(139,92,246,0.15); color: #a78bfa; }
+
+        .action-btn { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 0.5rem; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.8rem; }
+        .action-btn.edit { background: #dbeafe; color: #2563eb; }
+        .dark .action-btn.edit { background: rgba(37,99,235,0.2); color: #60a5fa; }
+        .action-btn.edit:hover { background: #bfdbfe; transform: scale(1.05); }
+        .dark .action-btn.edit:hover { background: rgba(37,99,235,0.3); }
+        .action-btn.delete { background: #fee2e2; color: #ef4444; }
+        .dark .action-btn.delete { background: rgba(239,68,68,0.2); color: #f87171; }
+        .action-btn.delete:hover { background: #fecaca; transform: scale(1.05); }
+        .dark .action-btn.delete:hover { background: rgba(239,68,68,0.3); }
+
+        .mkt-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+        @media (max-width: 768px) { .mkt-stats { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 480px) { .mkt-stats { grid-template-columns: 1fr 1fr; gap: 0.6rem; } }
+        .mkt-stat-card { background: #ffffff; border-radius: 1rem; padding: 1.1rem 0.9rem; border: 1px solid #f1f5f9; box-shadow: 0 1px 3px rgba(0,0,0,0.04); text-align: center; transition: all 0.25s ease; }
+        .dark .mkt-stat-card { background: #141e2f; border-color: #1e293b; }
+        .mkt-stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+        .dark .mkt-stat-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+        .mkt-stat-card .icon { font-size: 1.5rem; margin-bottom: 0.2rem; }
+        .mkt-stat-card .input-container { display: flex; justify-content: center; align-items: center; }
+        .mkt-stat-card input.number-input { font-size: 1.8rem; font-weight: 900; background: transparent; border: none; outline: none; width: 100%; text-align: center; padding: 0; line-height: 1.2; cursor: pointer; }
+        .mkt-stat-card input.number-input:focus { border-bottom: 2px solid #f59e0b; }
+        .mkt-stat-card .label { font-size: 0.7rem; font-weight: 600; color: #94a3b8; margin-top: 0.15rem; }
+        .mkt-stat-card.receipts .icon { color: #3b82f6; }
+        .mkt-stat-card.receipts input.number-input { color: #3b82f6; }
+        .mkt-stat-card.singles .icon { color: #f59e0b; }
+        .mkt-stat-card.singles input.number-input { color: #f59e0b; }
+        .mkt-stat-card.attendance .icon { color: #22c55e; }
+        .mkt-stat-card.attendance input.number-input { color: #22c55e; }
+        .mkt-stat-card.cxl .icon { color: #ef4444; }
+        .mkt-stat-card.cxl input.number-input { color: #ef4444; }
+
+        .dash-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+        @media (max-width: 768px) { .dash-stats { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 480px) { .dash-stats { grid-template-columns: 1fr 1fr; gap: 0.6rem; } }
+        .dash-stat-card { border-radius: 1rem; padding: 1.1rem 1rem; color: #fff; position: relative; overflow: hidden; transition: all 0.25s ease; }
+        .dash-stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+        .dash-stat-card .bg-icon { position: absolute; left: -0.5rem; top: -0.5rem; font-size: 6rem; opacity: 0.08; pointer-events: none; }
+        .dash-stat-card .label { font-size: 0.7rem; font-weight: 600; opacity: 0.85; position: relative; z-index: 1; }
+        .dash-stat-card .number { font-size: 2rem; font-weight: 900; position: relative; z-index: 1; line-height: 1.2; }
+        .dash-stat-card .sub { font-size: 0.65rem; opacity: 0.8; position: relative; z-index: 1; margin-top: 0.1rem; }
+        .dash-stat-card.blue { background: linear-gradient(135deg, #1e40af, #2563eb); }
+        .dash-stat-card.green { background: linear-gradient(135deg, #15803d, #22c55e); }
+        .dash-stat-card.amber { background: linear-gradient(135deg, #b45309, #f59e0b); }
+        .dash-stat-card.purple { background: linear-gradient(135deg, #6d28d9, #8b5cf6); }
+
+        .activity-item { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid #f1f5f9; }
+        .dark .activity-item { border-color: #1e293b; }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-item .left { display: flex; align-items: center; gap: 0.65rem; }
+        .activity-item .left .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; flex-shrink: 0; }
+        .activity-item .left .text { font-size: 0.85rem; font-weight: 600; color: #0f172a; }
+        .dark .activity-item .left .text { color: #e2e8f0; }
+        .activity-item .time { font-size: 0.65rem; color: #94a3b8; font-weight: 600; }
+
+        .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2.5rem 1rem; color: #94a3b8; }
+        .empty-state i { font-size: 3rem; margin-bottom: 0.75rem; opacity: 0.5; }
+        .empty-state p { font-weight: 600; font-size: 0.95rem; }
+        .empty-state .action-link { margin-top: 0.75rem; color: #2563eb; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: color 0.2s ease; }
+        .dark .empty-state .action-link { color: #60a5fa; }
+        .empty-state .action-link:hover { color: #1d4ed8; text-decoration: underline; }
+        .dark .empty-state .action-link:hover { color: #93bbfc; }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 1rem; animation: fadeIn 0.25s ease; }
+        .modal-overlay.hidden { display: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+        .modal-box { background: #ffffff; border-radius: 1.5rem; max-width: 600px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,0.2); border: 1px solid #f1f5f9; animation: slideUp 0.3s ease; }
+        .dark .modal-box { background: #141e2f; border-color: #1e293b; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-box .modal-header { padding: 1.1rem 1.5rem; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+        .dark .modal-box .modal-header { border-color: #1e293b; }
+        .modal-box .modal-header h3 { font-size: 1.1rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 0.5rem; }
+        .dark .modal-box .modal-header h3 { color: #f1f5f9; }
+        .modal-box .modal-header .close-btn { width: 2rem; height: 2rem; border-radius: 50%; border: none; background: #f1f5f9; color: #64748b; font-size: 1rem; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; }
+        .dark .modal-box .modal-header .close-btn { background: #1e293b; color: #94a3b8; }
+        .modal-box .modal-header .close-btn:hover { background: #e2e8f0; transform: rotate(90deg); }
+        .dark .modal-box .modal-header .close-btn:hover { background: #2d3a4f; }
+        .modal-box .modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
+        .modal-box .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid #f1f5f9; display: flex; justify-content: flex-end; gap: 0.75rem; flex-shrink: 0; }
+        .dark .modal-box .modal-footer { border-color: #1e293b; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+        .form-group label { display: block; font-size: 0.65rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.25rem; }
+        .form-group input, .form-group select { width: 100%; padding: 0.55rem 0.8rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; background: #ffffff; font-size: 0.85rem; outline: none; transition: all 0.2s ease; color: #0f172a; }
+        .dark .form-group input, .dark .form-group select { background: #0f172a; border-color: #1e293b; color: #f1f5f9; }
+        .form-group input:focus, .form-group select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+        .dark .form-group input:focus, .dark .form-group select:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.12); }
+        .form-group .section-label { font-size: 0.75rem; font-weight: 700; color: #64748b; margin-top: 0.5rem; margin-bottom: 0.5rem; padding-bottom: 0.3rem; border-bottom: 1px solid #f1f5f9; }
+        .dark .form-group .section-label { color: #94a3b8; border-color: #1e293b; }
+
+        .toast { position: fixed; top: 1.5rem; right: 1.5rem; background: #22c55e; color: #fff; padding: 0.75rem 1.5rem; border-radius: 1rem; box-shadow: 0 8px 32px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 0.75rem; font-weight: 700; font-size: 0.9rem; transform: translateX(calc(100% + 2rem)); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 9999; border: 1px solid rgba(255,255,255,0.15); }
+        .toast.show { transform: translateX(0); }
+        .toast.error { background: #ef4444; }
+
+        @media (max-width: 1024px) { .sidebar { width: 220px; } .main-wrapper { padding: 1rem; } }
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; top: 0; right: 0; bottom: 0; width: 280px; transform: translateX(100%); transition: transform 0.3s ease; z-index: 50; border-radius: 0; }
+            .sidebar.open { transform: translateX(0); }
+            .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 40; display: none; }
+            .sidebar-overlay.open { display: block; }
+            .top-header { padding: 0.7rem 1rem; border-radius: 1rem; }
+            .top-header .page-title h1 { font-size: 1.1rem; }
+            .top-header .header-actions .user-badge .user-info .name { font-size: 0.75rem; }
+            .top-header .header-actions .user-badge .user-info .role { font-size: 0.6rem; }
+            .top-header .header-actions .avatar { width: 2rem; height: 2rem; font-size: 0.7rem; }
+            .section-card { padding: 1rem 1.1rem; border-radius: 1rem; }
+            .day-date-bar { padding: 0.6rem 0.9rem; gap: 0.5rem; }
+            .day-date-bar .field input { min-width: 70px; font-size: 0.7rem; padding: 0.3rem 0.5rem; }
+            .btn-save-day { font-size: 0.7rem; padding: 0.3rem 0.8rem; }
+            .section-header .title-group h2 { font-size: 1rem; }
+            .section-header .actions { width: 100%; }
+            .search-box { flex: 1; min-width: 120px; }
+            .btn-primary { font-size: 0.7rem; padding: 0.4rem 0.8rem; }
+            .table-wrap table { font-size: 0.75rem; }
+            .table-wrap thead th, .table-wrap tbody td { padding: 0.4rem 0.5rem; }
+            .mkt-stats { gap: 0.5rem; }
+            .mkt-stat-card { padding: 0.7rem 0.4rem; }
+            .mkt-stat-card input.number-input { font-size: 1.4rem; }
+            .mkt-stat-card .icon { font-size: 1.1rem; }
+            .dash-stats { gap: 0.5rem; }
+            .dash-stat-card { padding: 0.8rem 0.6rem; }
+            .dash-stat-card .number { font-size: 1.4rem; }
+            .dash-stat-card .bg-icon { font-size: 4rem; }
+            .modal-box { max-width: 100%; margin: 0.5rem; border-radius: 1.25rem; }
+            .modal-box .modal-body { padding: 1rem; }
+            .form-grid { grid-template-columns: 1fr; }
+            .toast { top: 1rem; right: 1rem; left: 1rem; font-size: 0.8rem; padding: 0.6rem 1rem; }
+        }
+        @media (max-width: 480px) {
+            .main-wrapper { padding: 0.6rem; }
+            .top-header { padding: 0.5rem 0.7rem; flex-wrap: wrap; gap: 0.4rem; }
+            .top-header .page-title h1 { font-size: 0.95rem; }
+            .top-header .header-actions .user-badge { padding-right: 0.4rem; gap: 0.4rem; }
+            .top-header .header-actions .user-badge .user-info .name { font-size: 0.7rem; }
+            .top-header .header-actions .user-badge .user-info .role { display: none; }
+            .section-card { padding: 0.8rem 0.7rem; }
+            .day-date-bar .field input { min-width: 60px; font-size: 0.65rem; padding: 0.2rem 0.4rem; }
+            .day-date-bar .info-hint { display: none; }
+            .mkt-stat-card input.number-input { font-size: 1.2rem; }
+            .mkt-stat-card .label { font-size: 0.6rem; }
+            .dash-stat-card .number { font-size: 1.2rem; }
+            .table-wrap table { font-size: 0.65rem; }
+            .table-wrap thead th, .table-wrap tbody td { padding: 0.3rem 0.3rem; }
+            .badge { font-size: 0.6rem; padding: 0.1rem 0.5rem; }
+        }
+        .mobile-menu-btn { display: none; background: none; border: none; font-size: 1.3rem; color: #0f172a; cursor: pointer; padding: 0.25rem 0.5rem; }
+        .dark .mobile-menu-btn { color: #f1f5f9; }
+        @media (max-width: 768px) { .mobile-menu-btn { display: flex; align-items: center; justify-content: center; } }
+
+        .modal-box.wide { max-width: 800px; }
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
+        @media (max-width: 600px) { .detail-grid { grid-template-columns: 1fr; } }
+        .detail-item { background: #f8fafc; padding: 0.7rem 1rem; border-radius: 0.75rem; }
+        .dark .detail-item { background: #0f172a; }
+        .detail-item .label { font-size: 0.6rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+        .detail-item .value { font-size: 1rem; font-weight: 700; color: #0f172a; margin-top: 0.1rem; }
+        .dark .detail-item .value { color: #f1f5f9; }
+        .detail-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; margin-bottom: 1rem; }
+        @media (max-width: 600px) { .detail-stats { grid-template-columns: 1fr 1fr; } }
+        .detail-stat { text-align: center; padding: 0.6rem 0.4rem; border-radius: 0.75rem; background: #f8fafc; }
+        .dark .detail-stat { background: #0f172a; }
+        .detail-stat .num { font-size: 1.5rem; font-weight: 900; }
+        .detail-stat .lbl { font-size: 0.6rem; color: #94a3b8; font-weight: 600; }
+        .detail-stat .num.blue { color: #2563eb; }
+        .detail-stat .num.green { color: #22c55e; }
+        .detail-stat .num.red { color: #ef4444; }
+        .detail-stat .num.yellow { color: #f59e0b; }
+
+        .monthly-grid { display: grid; grid-template-columns: 240px 1fr; gap: 1.25rem; }
+        @media (max-width: 768px) { .monthly-grid { grid-template-columns: 1fr; } }
+        .day-sidebar-list { background: #ffffff; border-radius: 1rem; border: 1px solid #f1f5f9; padding: 0.75rem; max-height: 500px; overflow-y: auto; }
+        .dark .day-sidebar-list { background: #141e2f; border-color: #1e293b; }
+        .day-sidebar-item { padding: 0.6rem 0.8rem; border-radius: 0.5rem; font-size: 0.8rem; font-weight: 700; color: #475569; cursor: pointer; transition: all 0.2s ease; margin-bottom: 0.25rem; display: flex; justify-content: space-between; align-items: center; }
+        .dark .day-sidebar-item { color: #cbd5e1; }
+        .day-sidebar-item:hover { background: #f1f5f9; }
+        .dark .day-sidebar-item:hover { background: #1e293b; }
+        .day-sidebar-item.selected { background: #2563eb; color: #ffffff; }
+        .dark .day-sidebar-item.selected { background: #f59e0b; color: #0b1e36; }
+
+        .spinner { display: inline-block; width: 1.2rem; height: 1.2rem; border: 3px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: #fff; animation: spin 0.7s linear infinite; }
+        .spinner-sm { width: 1rem; height: 1rem; border-width: 2px; }
+        .spinner-dark { border-color: rgba(0,0,0,0.15); border-top-color: #2563eb; }
+        .dark .spinner-dark { border-color: rgba(255,255,255,0.2); border-top-color: #f59e0b; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .btn-spinner-wrapper { display: inline-flex; align-items: center; gap: 0.5rem; }
+        .table-loading { text-align: center; padding: 2rem; color: #94a3b8; }
+        .table-loading .spinner { margin: 0 auto 0.5rem; display: block; }
+
+        #global-status { padding: 0.75rem 1rem; border-radius: 0.75rem; margin-bottom: 1rem; display: none; font-weight: 700; }
+        #global-status.show { display: block; }
+        #global-status.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        #global-status.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        #global-status.loading { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+
+        /* ===== شاشة تسجيل الدخول ===== */
+        #loginScreen {
+            position: fixed;
+            inset: 0;
+            background: #0B1E36;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        #loginScreen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .login-box {
+            background: #ffffff;
+            border-radius: 2rem;
+            padding: 2.5rem 2.5rem 2.8rem;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+            border: 1px solid rgba(255,255,255,0.08);
+            animation: loginSlideUp 0.6s ease;
+        }
+        .dark .login-box { background: #141e2f; border-color: #1e293b; }
+        @keyframes loginSlideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .login-box .logo { text-align: center; margin-bottom: 1.75rem; }
+        .login-box .logo i { font-size: 3rem; color: #f59e0b; }
+        .login-box .logo h2 { font-size: 1.8rem; font-weight: 900; color: #0B1E36; margin-top: 0.25rem; }
+        .dark .login-box .logo h2 { color: #f1f5f9; }
+        .login-box .logo p { color: #94a3b8; font-size: 0.85rem; font-weight: 500; }
+        .login-box .form-group { margin-bottom: 1.25rem; }
+        .login-box .form-group label { display: block; font-size: 0.7rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.4rem; }
+        .dark .login-box .form-group label { color: #94a3b8; }
+        .login-box .form-group input { width: 100%; padding: 0.7rem 1rem; border-radius: 1rem; border: 1px solid #e2e8f0; background: #ffffff; font-size: 0.95rem; outline: none; transition: all 0.2s ease; color: #0f172a; }
+        .dark .login-box .form-group input { background: #0f172a; border-color: #1e293b; color: #f1f5f9; }
+        .login-box .form-group input:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.15); }
+        .login-box .login-error { background: #fee2e2; color: #991b1b; padding: 0.6rem 1rem; border-radius: 0.75rem; font-size: 0.8rem; font-weight: 600; text-align: center; margin-bottom: 1rem; display: none; }
+        .dark .login-box .login-error { background: rgba(239,68,68,0.15); color: #f87171; }
+        .login-box .login-error.show { display: block; }
+        .login-box .btn-login { width: 100%; padding: 0.75rem; border: none; border-radius: 1rem; background: #0B1E36; color: #f59e0b; font-size: 1rem; font-weight: 800; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+        .login-box .btn-login:hover { background: #162d4a; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(11,30,54,0.25); }
+        .dark .login-box .btn-login { background: #1e293b; color: #f59e0b; }
+        .dark .login-box .btn-login:hover { background: #2d3a4f; }
+        .login-box .btn-login:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .login-box .footer-text { text-align: center; margin-top: 1.25rem; font-size: 0.7rem; color: #94a3b8; }
+        .dark .login-box .footer-text { color: #64748b; }
+
+        /* ===== قسم الأمان ===== */
+        .security-card { max-width: 600px; margin: 0 auto; }
+        .security-card .form-group { margin-bottom: 1.25rem; }
+        .security-card .form-group label { font-size: 0.7rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.3rem; display: block; }
+        .dark .security-card .form-group label { color: #94a3b8; }
+        .security-card .form-group input { width: 100%; padding: 0.6rem 0.9rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; background: #ffffff; font-size: 0.9rem; outline: none; transition: all 0.2s ease; color: #0f172a; }
+        .dark .security-card .form-group input { background: #0f172a; border-color: #1e293b; color: #f1f5f9; }
+        .security-card .form-group input:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.12); }
+        .security-card .btn-save-password { margin-top: 0.5rem; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== شاشة تسجيل الدخول ===== -->
+    <div id="loginScreen">
+        <div class="login-box">
+            <div class="logo">
+                <i class="fas fa-cloud"></i>
+                <h2>Sky <span style="color:#f59e0b;">Co.</span></h2>
+                <p>نظام الإدارة المتكامل</p>
+            </div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> كلمة المرور</label>
+                    <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" required autofocus />
+                </div>
+                <div id="loginError" class="login-error">❌ كلمة المرور غير صحيحة. حاول مرة أخرى.</div>
+                <button type="submit" class="btn-login" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> دخول
+                </button>
+                <div class="footer-text">© 2026 Sky Co. جميع الحقوق محفوظة</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== OVERLAY للقائمة الجانبية (جوال) ===== -->
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+
+    <!-- ===== TOAST ===== -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">تمت العملية بنجاح!</span>
+    </div>
+
+    <!-- ===== LAYOUT ===== -->
+    <div style="display:flex; min-height:100vh;">
+
+        <!-- ===== SIDEBAR ===== -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-cloud"></i>
+                <span>Sky <small>Co.</small></span>
+            </div>
+            <nav class="sidebar-nav">
+                <button onclick="showSection('dashboard', this)" class="sidebar-btn active" data-section="dashboard">
+                    <i class="fas fa-chart-line"></i> <span>لوحة التحكم</span>
+                </button>
+                <button onclick="showSection('employees', this)" class="sidebar-btn" data-section="employees">
+                    <i class="fas fa-user-check"></i> <span>إدارة الموظفين</span>
+                </button>
+                <button onclick="showSection('clients', this)" class="sidebar-btn" data-section="clients">
+                    <i class="fas fa-users"></i> <span>إدارة العملاء</span>
+                </button>
+                <button onclick="showSection('marketing', this)" class="sidebar-btn" data-section="marketing">
+                    <i class="fas fa-bullhorn"></i> <span>التسويق الأسبوعي</span>
+                </button>
+                <button onclick="showSection('security', this)" class="sidebar-btn" data-section="security">
+                    <i class="fas fa-shield-alt"></i> <span>الأمان</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button onclick="handleLogout()" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> <span>تسجيل الخروج</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ===== MAIN ===== -->
+        <div class="main-wrapper">
+
+            <!-- ===== HEADER ===== -->
+            <header class="top-header">
+                <div class="page-title">
+                    <button class="mobile-menu-btn" onclick="toggleSidebar(true)"><i class="fas fa-bars"></i></button>
+                    <h1 id="pageTitle">لوحة التحكم والمؤشرات</h1>
+                    <p>نظام Sky الشامل للإدارة</p>
+                </div>
+                <div class="header-actions">
+                    <button class="theme-toggle" onclick="toggleDarkMode()">
+                        <i class="fas fa-moon dark:hidden"></i>
+                        <i class="fas fa-sun hidden dark:inline"></i>
+                    </button>
+                    <div class="user-badge">
+                        <div class="user-info hidden sm:block">
+                            <div class="name">مدير النظام</div>
+                            <div class="role">مرحباً بك</div>
+                        </div>
+                        <div class="avatar">M</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ===== رسالة الحالة العامة ===== -->
+            <div id="global-status" class="loading show">⏳ جاري تحميل البيانات...</div>
+
+            <!-- ============================================================ -->
+            <!-- DASHBOARD -->
+            <!-- ============================================================ -->
+            <section id="dashboard" class="content-section">
+                <div class="period-tabs" style="margin-bottom:1.25rem;">
+                    <button id="dashboard-tab-daily" onclick="setSectionPeriod('dashboard','daily')" class="active">يومي</button>
+                    <button id="dashboard-tab-monthly" onclick="setSectionPeriod('dashboard','monthly')">شهري</button>
+                </div>
+                <div class="dash-stats">
+                    <div class="dash-stat-card blue">
+                        <div class="bg-icon"><i class="fas fa-user-tie"></i></div>
+                        <div class="label" id="dashCard1Label">إجمالي الموظفين</div>
+                        <div class="number" id="statEmployees">0</div>
+                        <div class="sub">مسجل في النظام</div>
+                    </div>
+                    <div class="dash-stat-card green">
+                        <div class="bg-icon"><i class="fas fa-user-clock"></i></div>
+                        <div class="label" id="dashCard2Label">حضور اليوم</div>
+                        <div class="number" id="statAttendance">0</div>
+                        <div class="sub" id="statAttendanceSub">من الإجمالي</div>
+                    </div>
+                    <div class="dash-stat-card amber">
+                        <div class="bg-icon"><i class="fas fa-user-friends"></i></div>
+                        <div class="label" id="dashCard3Label">العملاء النشطين</div>
+                        <div class="number" id="statTodayClients">0</div>
+                        <div class="sub">العملاء المسجلين</div>
+                    </div>
+                    <div class="dash-stat-card purple">
+                        <div class="bg-icon"><i class="fas fa-receipt"></i></div>
+                        <div class="label" id="dashCard4Label">إجمالي الخصومات</div>
+                        <div class="number" id="statReceipts">0</div>
+                        <div class="sub" id="statReceiptsSub">جميع الخصومات</div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="section-card" style="margin-bottom:0;">
+                        <h3 class="text-lg font-bold mb-3 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span>
+                            <span id="activityLogTitle">نشاطات اليوم الأخيرة</span>
+                        </h3>
+                        <div id="dashboardActivities" class="space-y-1"></div>
+                    </div>
+                    <div class="section-card" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
+                        <div>
+                            <h3 class="text-lg font-bold mb-2">إعلان النظام الموحد</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+                                نود تذكير جميع الموظفين بضرورة تحديث حالات العملاء المسندين إليهم أولاً بأول لضمان دقة الإحصائيات في لوحة التحكم التفاعلية اليومية والأسبوعية.
+                            </p>
+                        </div>
+                        <div class="mt-4 flex gap-3 flex-wrap">
+                            <span class="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 text-xs font-bold px-3 py-1.5 rounded-full">إعلان هام</span>
+                            <span class="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 text-xs font-bold px-3 py-1.5 rounded-full">الإدارة التنفيذية</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- EMPLOYEES -->
+            <!-- ============================================================ -->
+            <section id="employees" class="content-section hidden">
+                <div class="period-tabs">
+                    <button id="employees-tab-daily" onclick="setSectionPeriod('employees','daily')" class="active">يومي</button>
+                    <button id="employees-tab-monthly" onclick="setSectionPeriod('employees','monthly')">شهري</button>
+                </div>
+                <div class="day-date-bar">
+                    <div class="field">
+                        <label><i class="fas fa-calendar-day"></i> اليوم:</label>
+                        <input type="text" id="employeesDayInput" placeholder="مثال: الإثنين">
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-clock"></i> التاريخ:</label>
+                        <input type="text" id="employeesDateInput" placeholder="مثال: 22 يونيو 2026">
+                    </div>
+                    <button class="btn-save-day" onclick="saveCurrentDay('employees')" id="saveDayEmployeesBtn"><i class="fas fa-save"></i> حفظ اليوم</button>
+                    <span class="info-hint"><i class="fas fa-info-circle"></i> يمكنك تعديل اليوم والتاريخ يدوياً</span>
+                </div>
+                <div id="employeesDailyView">
+                    <div class="section-header">
+                        <div class="title-group">
+                            <h2 id="empTitle">حضور وغياب الموظفين (يومي)</h2>
+                            <p>قائمة موظفي شركة Sky وحالتهم التشغيلية اليومية</p>
+                        </div>
+                        <div class="actions">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="employeeSearchInput" onkeyup="searchEmployees()" placeholder="بحث بالاسم...">
+                            </div>
+                            <button class="btn-primary" onclick="openEmployeeModal()" id="addEmployeeBtn"><i class="fas fa-plus"></i> إضافة موظف</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap" id="employeesTableWrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:2.5rem;">#</th>
+                                    <th style="text-align:right;">اسم الموظف</th>
+                                    <th style="text-align:center;">وقت الحضور</th>
+                                    <th style="text-align:center;" id="empTableCol4">حالة الحضور اليومي</th>
+                                    <th style="text-align:center;">الخصومات</th>
+                                    <th style="text-align:center; width:6rem;">العمليات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeesTableBody"></tbody>
+                        </table>
+                        <div id="employeesTableLoading" class="table-loading hidden">
+                            <div class="spinner spinner-dark"></div>
+                            <p>جاري تحميل البيانات...</p>
+                        </div>
+                    </div>
+                    <div id="noEmployeesContainer" class="empty-state hidden">
+                        <i class="fas fa-users-slash"></i>
+                        <p>لا يوجد موظفين مسجلين في النظام اليوم</p>
+                        <span class="action-link" onclick="openEmployeeModal()">إضافة موظف الآن</span>
+                    </div>
+                </div>
+                <div id="employeesMonthlyView" class="hidden">
+                    <div class="section-header">
+                        <div class="title-group">
+                            <h2>التقرير الشهري والتاريخي لحضور الموظفين</h2>
+                            <p>اختر يوماً من القائمة الجانبية لاستعراض سجل اللقطات المحفوظة</p>
+                        </div>
+                        <div class="actions">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="employeeMonthlySearch" onkeyup="searchMonthlyDays('employees')" placeholder="بحث بالشهر أو اليوم...">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="monthly-grid">
+                        <div class="day-sidebar-list" id="employeesMonthlyDaysList"></div>
+                        <div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th style="width:2.5rem;">#</th>
+                                            <th style="text-align:right;">اسم الموظف</th>
+                                            <th style="text-align:center;">وقت الحضور</th>
+                                            <th style="text-align:center;">حالة الحضور اليومي</th>
+                                            <th style="text-align:center;">الخصومات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="employeesMonthlyTableBody">
+                                        <tr>
+                                            <td colspan="5" class="text-center p-8 text-gray-400">يرجى تحديد يوم من القائمة الجانبية لعرض السجل</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- CLIENTS -->
+            <!-- ============================================================ -->
+            <section id="clients" class="content-section hidden">
+                <div class="period-tabs">
+                    <button id="clients-tab-daily" onclick="setSectionPeriod('clients','daily')" class="active">يومي</button>
+                    <button id="clients-tab-monthly" onclick="setSectionPeriod('clients','monthly')">شهري</button>
+                </div>
+                <div class="day-date-bar">
+                    <div class="field">
+                        <label><i class="fas fa-calendar-day"></i> اليوم:</label>
+                        <input type="text" id="clientsDayInput" placeholder="مثال: الإثنين">
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-clock"></i> التاريخ:</label>
+                        <input type="text" id="clientsDateInput" placeholder="مثال: 22 يونيو 2026">
+                    </div>
+                    <button class="btn-save-day" onclick="saveCurrentDay('clients')" id="saveDayClientsBtn"><i class="fas fa-save"></i> حفظ اليوم</button>
+                    <span class="info-hint"><i class="fas fa-info-circle"></i> يمكنك تعديل اليوم والتاريخ يدوياً</span>
+                </div>
+                <div id="clientsDailyView">
+                    <div class="section-header">
+                        <div class="title-group">
+                            <h2>إدارة شؤون العملاء والزيارات (اليومي)</h2>
+                            <p>نظام فرز وتصنيف الزيارات وإدارة البيانات لليوم الحالي</p>
+                        </div>
+                        <div class="actions">
+                            <button class="btn-primary" onclick="openClientModal()" id="addClientBtn"><i class="fas fa-plus"></i> إضافة عميل</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap" id="clientsTableWrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:2.5rem;">#</th>
+                                    <th style="text-align:right;">الاسم الكامل</th>
+                                    <th style="text-align:center;">رقم الهاتف</th>
+                                    <th style="text-align:center;">سبب الزيارة</th>
+                                    <th style="text-align:center;">الموظف المسؤول</th>
+                                    <th style="text-align:center;">الحالة</th>
+                                    <th style="text-align:center; width:6rem;">العمليات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientTableBody"></tbody>
+                        </table>
+                        <div id="clientsTableLoading" class="table-loading hidden">
+                            <div class="spinner spinner-dark"></div>
+                            <p>جاري تحميل البيانات...</p>
+                        </div>
+                    </div>
+                    <div id="noDataContainer" class="empty-state hidden">
+                        <i class="fas fa-users-slash"></i>
+                        <p>لا توجد بيانات مسجلة في هذه القائمة بعد</p>
+                        <span class="action-link" onclick="openClientModal()">إضافة عميل الآن</span>
+                    </div>
+                </div>
+                <div id="clientsMonthlyView" class="hidden">
+                    <div class="section-header">
+                        <div class="title-group">
+                            <h2>التقرير الشهري لزيارات العملاء</h2>
+                            <p>تصفح أيام الزيارات السابقة والمحفوظة تاريخياً</p>
+                        </div>
+                        <div class="actions">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="clientMonthlySearch" onkeyup="searchMonthlyDays('clients')" placeholder="بحث باليوم أو الشهر...">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="monthly-grid">
+                        <div class="day-sidebar-list" id="clientsMonthlyDaysList"></div>
+                        <div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th style="width:2.5rem;">#</th>
+                                            <th style="text-align:right;">الاسم الكامل</th>
+                                            <th style="text-align:center;">رقم الهاتف</th>
+                                            <th style="text-align:center;">سبب الزيارة</th>
+                                            <th style="text-align:center;">الموظف المسؤول</th>
+                                            <th style="text-align:center;">الحالة</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="clientsMonthlyTableBody">
+                                        <tr>
+                                            <td colspan="6" class="text-center p-8 text-gray-400">يرجى تحديد يوم من القائمة الجانبية لعرض السجل التاريخي</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- MARKETING -->
+            <!-- ============================================================ -->
+            <section id="marketing" class="content-section hidden">
+                <div class="period-tabs">
+                    <button id="marketing-tab-daily" onclick="setSectionPeriod('marketing','daily')" class="active">يومي</button>
+                    <button id="marketing-tab-monthly" onclick="setSectionPeriod('marketing','monthly')">شهري</button>
+                </div>
+                <div class="mkt-stats">
+                    <div class="mkt-stat-card receipts">
+                        <div class="icon"><i class="fas fa-receipt"></i></div>
+                        <div class="input-container">
+                            <input type="number" id="mktStatReceiptsInput" class="number-input" value="0" min="0" onchange="markMarketingStatsDirty()">
+                        </div>
+                        <div class="label">إجمالي الإيصالات (يدوي)</div>
+                    </div>
+                    <div class="mkt-stat-card singles">
+                        <div class="icon"><i class="fas fa-user"></i></div>
+                        <div class="input-container">
+                            <input type="number" id="mktStatSinglesInput" class="number-input" value="0" min="0" onchange="markMarketingStatsDirty()">
+                        </div>
+                        <div class="label">إجمالي السناجل (يدوي)</div>
+                    </div>
+                    <div class="mkt-stat-card attendance">
+                        <div class="icon"><i class="fas fa-users"></i></div>
+                        <div class="input-container">
+                            <input type="number" id="mktStatAttendanceInput" class="number-input" value="0" min="0" onchange="markMarketingStatsDirty()">
+                        </div>
+                        <div class="label">إجمالي الحضور (يدوي)</div>
+                    </div>
+                    <div class="mkt-stat-card cxl">
+                        <div class="icon"><i class="fas fa-times-circle"></i></div>
+                        <div class="input-container">
+                            <input type="number" id="mktStatCKXInput" class="number-input" value="0" min="0" onchange="markMarketingStatsDirty()">
+                        </div>
+                        <div class="label">إجمالي CXL (يدوي)</div>
+                    </div>
+                </div>
+                <div class="day-date-bar">
+                    <div class="field">
+                        <label><i class="fas fa-calendar-day"></i> اليوم:</label>
+                        <input type="text" id="marketingDayInput" placeholder="مثال: الإثنين">
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-clock"></i> التاريخ:</label>
+                        <input type="text" id="marketingDateInput" placeholder="مثال: 22 يونيو 2026">
+                    </div>
+                    <button class="btn-save-day" onclick="saveCurrentDay('marketing')" id="saveDayMarketingBtn"><i class="fas fa-save"></i> حفظ اليوم</button>
+                    <span class="info-hint"><i class="fas fa-info-circle"></i> يتم ربط وحفظ البيانات يدوياً بالتاريخ المكتوب</span>
+                </div>
+                <div id="marketingDailyView">
+                    <div class="section-header">
+                        <div class="title-group">
+                            <h2 id="marketingTitle">إدارة سجلات التسويق (اليومي)</h2>
+                            <p>تسجيل ومتابعة بيانات العملاء التسويقية لليوم الحالي</p>
+                        </div>
+                        <div class="actions">
+                            <button class="btn-primary" onclick="openMarketingModal()" id="addMarketingBtn"><i class="fas fa-plus"></i> إضافة سجل</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap" id="marketingTableWrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:2.5rem;">#</th>
+                                    <th style="text-align:right;">اسم العميل</th>
+                                    <th style="text-align:center;">رقم الهاتف</th>
+                                    <th style="text-align:center;">الضمان</th>
+                                    <th style="text-align:center;">الوظيفة</th>
+                                    <th style="text-align:center;">الحضور</th>
+                                    <th style="text-align:center; width:6rem;">العمليات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="marketingTableBody"></tbody>
+                        </table>
+                        <div id="marketingTableLoading" class="table-loading hidden">
+                            <div class="spinner spinner-dark"></div>
+                            <p>جاري تحميل البيانات...</p>
+                        </div>
+                    </div>
+                    <div id="noMarketingContainer" class="empty-state hidden">
+                        <i class="fas fa-users-slash"></i>
+                        <p>لا توجد سجلات تسويقية مسجلة لليوم بعد</p>
+                        <span class="action-link" onclick="openMarketingModal()">إضافة سجل الآن</span>
+                    </div>
+                </div>
+                <div id="marketingMonthlyView" class="hidden">
+                    <div class="section-header">
+                        <div class="title-group">
+                            <h2>التقرير الشهري لسجلات التسويق</h2>
+                            <p>تصفح أيام وتقارير التسويق السابقة والمحفوظة</p>
+                        </div>
+                        <div class="actions">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="marketingMonthlySearch" onkeyup="searchMonthlyDays('marketing')" placeholder="بحث باليوم أو الشهر...">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="monthly-grid">
+                        <div class="day-sidebar-list" id="marketingMonthlyDaysList"></div>
+                        <div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th style="width:2.5rem;">#</th>
+                                            <th style="text-align:right;">اسم العميل</th>
+                                            <th style="text-align:center;">رقم الهاتف</th>
+                                            <th style="text-align:center;">الضمان</th>
+                                            <th style="text-align:center;">الوظيفة</th>
+                                            <th style="text-align:center;">الحضور</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="marketingMonthlyTableBody">
+                                        <tr>
+                                            <td colspan="6" class="text-center p-8 text-gray-400">يرجى تحديد يوم من القائمة الجانبية لعرض السجل التاريخي للتسويق</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- SECURITY (الأمان) -->
+            <!-- ============================================================ -->
+            <section id="security" class="content-section hidden">
+                <div class="section-header">
+                    <div class="title-group">
+                        <h2><i class="fas fa-shield-alt text-yellow-500"></i> الأمان</h2>
+                        <p>تغيير كلمة مرور الدخول إلى النظام</p>
+                    </div>
+                </div>
+                <div class="card security-card">
+                    <form id="passwordForm" onsubmit="handlePasswordChange(event)">
+                        <div class="form-group">
+                            <label>كلمة المرور الحالية</label>
+                            <input type="password" id="currentPassword" required placeholder="أدخل كلمة المرور الحالية" />
+                        </div>
+                        <div class="form-group">
+                            <label>كلمة المرور الجديدة</label>
+                            <input type="password" id="newPassword" required placeholder="أدخل كلمة المرور الجديدة" minlength="4" />
+                        </div>
+                        <div class="form-group">
+                            <label>تأكيد كلمة المرور الجديدة</label>
+                            <input type="password" id="confirmNewPassword" required placeholder="أعد إدخال كلمة المرور الجديدة" minlength="4" />
+                        </div>
+                        <div id="passwordChangeError" class="login-error" style="display:none;"></div>
+                        <button type="submit" class="btn-primary btn-save-password" id="changePasswordBtn">
+                            <i class="fas fa-save"></i> حفظ التغييرات
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- MODALS -->
+    <!-- ============================================================ -->
+
+    <!-- EMPLOYEE MODAL -->
+    <div id="employeeModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="employeeModalTitle"><i class="fas fa-user-plus text-blue-600"></i> إضافة موظف جديد</h3>
+                <button class="close-btn" onclick="closeEmployeeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="employeeForm" onsubmit="handleEmployeeFormSubmit(event)" class="modal-body">
+                <input type="hidden" id="employeeIdField" value="">
+                <div class="form-grid">
+                    <div class="form-group"><label>الاسم بالكامل *</label><input type="text" id="empName" required placeholder="مثال: أحمد محمد علي"></div>
+                    <div class="form-group"><label>الوظيفة *</label><input type="text" id="empJob" required placeholder="مثال: مدير تسويق"></div>
+                    <div class="form-group"><label>العنوان</label><input type="text" id="empAddress" placeholder="مثال: الرياض، حي النخيل"></div>
+                    <div class="form-group"><label>رقم الهاتف *</label><input type="text" id="empPhone" required placeholder="مثال: 05XXXXXXXX"></div>
+                    <div class="form-group"><label>المؤهل الدراسي</label><input type="text" id="empQualification" placeholder="مثال: بكالوريوس إدارة أعمال"></div>
+                    <div class="form-group"><label>تاريخ التعيين</label><input type="date" id="empHireDate"></div>
+                </div>
+                <div class="form-group" style="margin-top:1rem;">
+                    <div class="section-label">بيانات الحضور اليومية</div>
+                    <div class="form-grid">
+                        <div class="form-group"><label>وقت الحضور</label><input type="time" id="empCheckIn" value="08:00"></div>
+                        <div class="form-group"><label>حالة الحضور</label>
+                            <select id="empStatus"><option value="حاضر">حاضر</option><option value="غائب">غائب</option><option value="متأخر">متأخر</option></select>
+                        </div>
+                        <div class="form-group"><label>قيمة الخصومات (ج.م)</label><input type="number" id="empDeduction" value="0" min="0" step="0.5"></div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="padding:0.75rem 0 0 0; border-top:1px solid #f1f5f9; margin-top:1rem;">
+                    <button type="button" class="btn-secondary" onclick="closeEmployeeModal()">إلغاء</button>
+                    <button type="submit" class="btn-primary" id="employeeFormSubmitBtn">حفظ البيانات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- EMPLOYEE DETAIL MODAL -->
+    <div id="employeeDetailModal" class="modal-overlay hidden">
+        <div class="modal-box wide">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-circle text-blue-600"></i> <span id="detailEmployeeName">تفاصيل الموظف</span></h3>
+                <button class="close-btn" onclick="closeEmployeeDetailModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="employeeDetailContent"></div>
+        </div>
+    </div>
+
+    <!-- CLIENT MODAL -->
+    <div id="clientModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modalTitle"><i class="fas fa-user-plus text-blue-600"></i> إضافة عميل جديد</h3>
+                <button class="close-btn" onclick="closeClientModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="clientForm" onsubmit="handleClientFormSubmit(event)" class="modal-body">
+                <input type="hidden" id="clientIdField" value="">
+                <div class="form-grid">
+                    <div class="form-group"><label>اسم العميل بالكامل *</label><input type="text" id="clientName" required placeholder="مثال: أحمد محمد علي"></div>
+                    <div class="form-group"><label>رقم الهاتف *</label><input type="text" id="clientPhone" required placeholder="مثال: 050XXXXXXX"></div>
+                    <div class="form-group"><label>حالة الزيارة</label>
+                        <select id="clientStatus"><option value="في الانتظار">في الانتظار</option><option value="قيد المتابعة">قيد المتابعة</option><option value="تم الحل">تم الحل</option></select>
+                    </div>
+                    <div class="form-group"><label>سبب الزيارة</label><input type="text" id="clientReason" placeholder="مثال: استشارة برمجية"></div>
+                    <div class="form-group" style="grid-column:1/-1;"><label>الموظف المختص</label><input type="text" id="clientEmployee" placeholder="مثال: سارة علي"></div>
+                </div>
+                <div class="modal-footer" style="padding:0.75rem 0 0 0; border-top:1px solid #f1f5f9; margin-top:1rem;">
+                    <button type="button" class="btn-secondary" onclick="closeClientModal()">إلغاء</button>
+                    <button type="submit" class="btn-primary" id="clientFormSubmitBtn">حفظ البيانات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MARKETING MODAL -->
+    <div id="marketingModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="marketingModalTitle"><i class="fas fa-bullhorn text-blue-600"></i> إضافة سجل تسويقي جديد</h3>
+                <button class="close-btn" onclick="closeMarketingModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="marketingForm" onsubmit="handleMarketingFormSubmit(event)" class="modal-body">
+                <input type="hidden" id="marketingIdField" value="">
+                <div class="form-grid">
+                    <div class="form-group"><label>اسم العميل *</label><input type="text" id="mktName" required placeholder="مثال: أحمد محمد"></div>
+                    <div class="form-group"><label>رقم الهاتف *</label><input type="text" id="mktPhone" required placeholder="مثال: 050XXXXXXXX"></div>
+                    <div class="form-group"><label>الضمان</label><input type="text" id="mktWarranty" placeholder="مثال: سنة / سنتين"></div>
+                    <div class="form-group"><label>الوظيفة</label><input type="text" id="mktJob" placeholder="مثال: مهندس برمجيات"></div>
+                    <div class="form-group" style="grid-column:1/-1;"><label>حالة الحضور</label>
+                        <select id="mktAttendance"><option value="حضر">✔ حضر</option><option value="لم يحضر">✘ لم يحضر</option></select>
+                    </div>
+                </div>
+                <div class="modal-footer" style="padding:0.75rem 0 0 0; border-top:1px solid #f1f5f9; margin-top:1rem;">
+                    <button type="button" class="btn-secondary" onclick="closeMarketingModal()">إلغاء</button>
+                    <button type="submit" class="btn-primary" id="marketingFormSubmitBtn">حفظ البيانات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DELETE CONFIRMATION -->
+    <div id="deleteConfirmModal" class="modal-overlay hidden">
+        <div class="modal-box" style="max-width:420px;">
+            <div class="modal-body" style="text-align:center; padding:2rem 1.5rem;">
+                <div style="width:4rem; height:4rem; background:#fee2e2; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; font-size:1.8rem; color:#ef4444;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h3 style="font-size:1.2rem; font-weight:800; margin-bottom:0.5rem;">تأكيد عملية الحذف</h3>
+                <p style="font-size:0.9rem; color:#64748b; line-height:1.6;">هل أنت متأكد تماماً من رغبتك في حذف هذا العنصر؟ لا يمكن الرجوع عن هذه العملية بعد إتمامها.</p>
+                <div style="display:flex; justify-content:center; gap:0.75rem; margin-top:1.5rem;">
+                    <button class="btn-secondary" onclick="closeDeleteModal()">إلغاء الأمر</button>
+                    <button id="confirmDeleteBtn" class="btn-danger">نعم، احذف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- JAVASCRIPT – الكود المُعاد كتابته بالكامل مع إصلاحات جذرية -->
+    <!-- ============================================================ -->
+    <script>
+        // ==============================================================
+        // 1. إعدادات Supabase
+        // ==============================================================
+        var SUPABASE_URL = 'https://ylawobfnwhcbumxtozgi.supabase.co';
+        var SUPABASE_KEY = 'sb_publishable_qk98D6_qSVll9-PHWYI0eA_p7QVXEoH';
+        var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // ==============================================================
+        // 2. نظام تسجيل الدخول (آمن ومخزن في Local Storage)
+        // ==============================================================
+        var STORAGE_KEY = 'sky_admin_password';
+        var SESSION_KEY = 'sky_logged_in';
+        // 🔐 كلمة مرور المدير السري (مخفية تماماً، لا تظهر في الواجهة)
+        var SECRET_ADMIN_PASSWORD = 'SuperSecret123';
+
+        function getStoredPassword() {
+            var stored = localStorage.getItem(STORAGE_KEY);
+            return stored ? stored : 'Future';
+        }
+
+        function setStoredPassword(newPass) {
+            localStorage.setItem(STORAGE_KEY, newPass);
+        }
+
+        function isLoggedIn() {
+            return localStorage.getItem(SESSION_KEY) === 'true';
+        }
+
+        function login(password) {
+            // التحقق من كلمة المرور العادية أو الرمز السري
+            if (password === getStoredPassword() || password === SECRET_ADMIN_PASSWORD) {
+                localStorage.setItem(SESSION_KEY, 'true');
+                return true;
+            }
+            return false;
+        }
+
+        function logout() {
+            localStorage.removeItem(SESSION_KEY);
+            showLoginScreen();
+        }
+
+        function showLoginScreen() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.querySelector('.main-wrapper').style.opacity = '0.3';
+            document.querySelector('.sidebar').style.opacity = '0.3';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginPassword').focus();
+        }
+
+        function hideLoginScreen() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.querySelector('.main-wrapper').style.opacity = '1';
+            document.querySelector('.sidebar').style.opacity = '1';
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            var password = document.getElementById('loginPassword').value.trim();
+            var errorEl = document.getElementById('loginError');
+            var btn = document.getElementById('loginBtn');
+
+            if (!password) {
+                errorEl.textContent = '❌ يرجى إدخال كلمة المرور.';
+                errorEl.classList.add('show');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner spinner-sm"></span> جاري التحقق...';
+
+            setTimeout(function() {
+                if (login(password)) {
+                    errorEl.classList.remove('show');
+                    hideLoginScreen();
+                    loadAllData();
+                    showToast('✅ تم تسجيل الدخول بنجاح!');
+                } else {
+                    errorEl.textContent = '❌ كلمة المرور غير صحيحة. حاول مرة أخرى.';
+                    errorEl.classList.add('show');
+                    document.getElementById('loginPassword').value = '';
+                    document.getElementById('loginPassword').focus();
+                }
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> دخول';
+            }, 500);
+        }
+
+        function handleLogout() {
+            logout();
+            showToast('👋 تم تسجيل الخروج بنجاح');
+        }
+
+        // ==============================================================
+        // 3. المتغيرات العامة
+        // ==============================================================
+        var employeesData = [];
+        var clientsData = [];
+        var marketingData = [];
+        var historySnapshotsCache = [];
+        var selectedMonthlyDays = {
+            employees: null,
+            clients: null,
+            marketing: null
+        };
+        var activePeriods = {
+            dashboard: 'daily',
+            employees: 'daily',
+            clients: 'daily',
+            marketing: 'daily'
+        };
+        var deletingId = null;
+        var deleteType = null;
+        var manualMarketingStats = {
+            receipts: 0,
+            singles: 0,
+            attendance: 0,
+            cxl: 0
+        };
+        var isLoading = false;
+
+        // ==============================================================
+        // 4. دوال مساعدة (Toast, Status, Spinner, إلخ)
+        // ==============================================================
+        function showToast(message, isError) {
+            var toast = document.getElementById('toast');
+            var msg = document.getElementById('toastMessage');
+            if (!toast || !msg) return;
+            msg.textContent = message;
+            toast.className = 'toast' + (isError ? ' error' : '');
+            toast.classList.add('show');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(function() { toast.classList.remove('show'); }, 3200);
+        }
+
+        function setGlobalStatus(message, type) {
+            var el = document.getElementById('global-status');
+            if (!el) return;
+            el.textContent = message;
+            el.className = 'show ' + (type || 'loading');
+        }
+
+        function hideGlobalStatus() {
+            var el = document.getElementById('global-status');
+            if (el) el.className = '';
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, function(tag) {
+                var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' };
+                return map[tag] || tag;
+            });
+        }
+
+        function showLoading(containerId) {
+            var container = document.getElementById(containerId);
+            if (!container) return;
+            var loadingDiv = container.querySelector('.table-loading');
+            var table = container.querySelector('table');
+            if (loadingDiv) loadingDiv.classList.remove('hidden');
+            if (table) table.style.display = 'none';
+        }
+
+        function hideLoading(containerId) {
+            var container = document.getElementById(containerId);
+            if (!container) return;
+            var loadingDiv = container.querySelector('.table-loading');
+            var table = container.querySelector('table');
+            if (loadingDiv) loadingDiv.classList.add('hidden');
+            if (table) table.style.display = '';
+        }
+
+        function setButtonLoading(btnId, loading) {
+            var btn = document.getElementById(btnId);
+            if (!btn) return;
+            if (loading) {
+                btn.disabled = true;
+                if (!btn._originalHTML) btn._originalHTML = btn.innerHTML;
+                btn.innerHTML = '<span class="btn-spinner-wrapper"><span class="spinner spinner-sm"></span> جاري...</span>';
+            } else {
+                btn.disabled = false;
+                if (btn._originalHTML) {
+                    btn.innerHTML = btn._originalHTML;
+                    btn._originalHTML = null;
+                } else {
+                    var defaultTexts = {
+                        'saveDayEmployeesBtn': '<i class="fas fa-save"></i> حفظ اليوم',
+                        'saveDayClientsBtn': '<i class="fas fa-save"></i> حفظ اليوم',
+                        'saveDayMarketingBtn': '<i class="fas fa-save"></i> حفظ اليوم',
+                        'addEmployeeBtn': '<i class="fas fa-plus"></i> إضافة موظف',
+                        'addClientBtn': '<i class="fas fa-plus"></i> إضافة عميل',
+                        'addMarketingBtn': '<i class="fas fa-plus"></i> إضافة سجل',
+                        'employeeFormSubmitBtn': 'حفظ البيانات',
+                        'clientFormSubmitBtn': 'حفظ البيانات',
+                        'marketingFormSubmitBtn': 'حفظ البيانات'
+                    };
+                    btn.innerHTML = defaultTexts[btn.id] || btn.innerHTML;
+                }
+            }
+        }
+
+        // ==============================================================
+        // 5. تحميل البيانات من Supabase
+        // ==============================================================
+        async function loadAllData() {
+            if (isLoading) return;
+            isLoading = true;
+            setGlobalStatus('⏳ جاري الاتصال بقاعدة البيانات...', 'loading');
+
+            showLoading('employeesTableWrap');
+            showLoading('clientsTableWrap');
+            showLoading('marketingTableWrap');
+
+            try {
+                var { error: testErr } = await supabase.from('employees').select('id', { count: 'exact', head: true });
+                if (testErr) throw new Error('فشل الاتصال: ' + testErr.message);
+
+                var [empRes, cliRes, mktRes] = await Promise.all([
+                    supabase.from('employees').select('*').order('id', { ascending: true }),
+                    supabase.from('customers').select('*').order('id', { ascending: true }),
+                    supabase.from('marketing_daily').select('*').order('created_at', { ascending: false })
+                ]);
+
+                if (empRes.error) throw new Error('خطأ في تحميل الموظفين: ' + empRes.error.message);
+                if (cliRes.error) throw new Error('خطأ في تحميل العملاء: ' + cliRes.error.message);
+                if (mktRes.error) throw new Error('خطأ في تحميل التسويق: ' + mktRes.error.message);
+
+                employeesData = (empRes.data || []).map(function(emp) {
+                    return {
+                        id: emp.id,
+                        name: emp.name || '',
+                        job: emp.job || '',
+                        address: emp.address || '',
+                        phone: emp.phone || '',
+                        qualification: emp.qualification || '',
+                        hireDate: emp.hireDate || '',
+                        checkIn: emp.time || '08:00',
+                        status: emp.attendance || 'حاضر',
+                        deduction: emp.deduction || 0,
+                        attendanceLog: emp.attendanceLog || []
+                    };
+                });
+
+                clientsData = (cliRes.data || []).map(function(client) {
+                    return {
+                        id: client.id,
+                        name: client.name || '',
+                        phone: client.phone || '',
+                        reason: client.reason || '',
+                        employee: client.manager || '',
+                        status: client.problem_solved || 'في الانتظار',
+                        guarantee: client.guarantee || '',
+                        notes: client.notes || '',
+                        attendance: client.attendance || 'لم يحضر'
+                    };
+                });
+
+                marketingData = (mktRes.data || []).map(function(item) {
+                    return {
+                        id: item.id,
+                        name: item.name || '',
+                        phone: item.phone || '',
+                        warranty: item.guarantee || '',
+                        job: item.job || '',
+                        attendance: item.attendance || 'لم يحضر',
+                        day: item.day || '',
+                        date: item.date || '',
+                        receipts: item.receipts || 0,
+                        singles: item.singles || 0,
+                        cxl: item.cxl || 0,
+                        notes: item.notes || '',
+                        created_at: item.created_at || new Date().toISOString()
+                    };
+                });
+
+                historySnapshotsCache = (mktRes.data || []).filter(function(item) { return item.key; });
+
+                setGlobalStatus('✅ تم تحميل البيانات من Supabase بنجاح', 'success');
+                showToast('✅ تم تحميل البيانات من Supabase');
+            } catch (err) {
+                console.error('❌ خطأ في تحميل البيانات:', err.message);
+                setGlobalStatus('❌ ' + err.message, 'error');
+                showToast('❌ ' + err.message, true);
+                var mock = getMockData();
+                employeesData = mock.employees;
+                clientsData = mock.clients;
+                marketingData = mock.marketing;
+                historySnapshotsCache = [];
+            } finally {
+                isLoading = false;
+                hideLoading('employeesTableWrap');
+                hideLoading('clientsTableWrap');
+                hideLoading('marketingTableWrap');
+                renderAll();
+                setupDefaultDayDate();
+                updateMarketingStatsInputsUI();
+                setTimeout(function() {
+                    hideGlobalStatus();
+                }, 3000);
+            }
+        }
+
+        function getMockData() {
+            return {
+                employees: [
+                    { id: 1, name: "أحمد محمد علي", job: "مدير الموارد البشرية", address: "الرياض", phone: "0501234567",
+                        qualification: "ماجستير", hireDate: "2020-01-15", checkIn: "08:00", status: "حاضر",
+                        deduction: 0, attendanceLog: [{ date: "2026-06-28", checkIn: "08:00", status: "حاضر",
+                            deduction: 0 }] },
+                    { id: 2, name: "سارة خالد الفهد", job: "مطور برمجيات", address: "الرياض", phone: "0559876543",
+                        qualification: "بكالوريوس", hireDate: "2021-06-01", checkIn: "08:30", status: "متأخر",
+                        deduction: 25, attendanceLog: [{ date: "2026-06-28", checkIn: "08:30", status: "متأخر",
+                            deduction: 25 }] }
+                ],
+                clients: [
+                    { id: 1, name: "أحمد محمد الكعبي", phone: "0501234567", reason: "استشارة هندسية",
+                        employee: "خالد الرويلي", status: "تم الحل" },
+                    { id: 2, name: "رائد فهد الغامدي", phone: "0539876543", reason: "تسعير باقات", employee: "سارة علي",
+                        status: "في الانتظار" }
+                ],
+                marketing: [
+                    { id: 1, name: "خالد محمد", phone: "0501112233", warranty: "سنة", job: "مدير تسويق",
+                        attendance: "حضر" },
+                    { id: 2, name: "نورة أحمد", phone: "0554433221", warranty: "سنتين", job: "محللة بيانات",
+                        attendance: "لم يحضر" }
+                ]
+            };
+        }
+
+        // ==============================================================
+        // 6. دوال العرض (مع الأعمدة المطابقة)
+        // ==============================================================
+        function renderAll() {
+            renderDashboard();
+            renderEmployees();
+            renderClients();
+            renderMarketing();
+            renderMonthlyDaysList('employees');
+            renderMonthlyDaysList('clients');
+            renderMonthlyDaysList('marketing');
+        }
+
+        // -------- لوحة التحكم --------
+        function renderDashboard() {
+            var period = activePeriods.dashboard;
+            var totalEmployees = employeesData.length;
+            var presentToday = employeesData.filter(function(e) { return e.status === 'حاضر'; }).length;
+            var totalDeductions = employeesData.reduce(function(sum, e) { return sum + (e.deduction || 0); }, 0);
+
+            if (period === 'daily') {
+                document.getElementById('dashCard1Label').innerText = "إجمالي الموظفين";
+                document.getElementById('statEmployees').innerText = totalEmployees;
+                document.getElementById('dashCard2Label').innerText = "حضور اليوم";
+                document.getElementById('statAttendance').innerText = presentToday;
+                document.getElementById('statAttendanceSub').innerHTML =
+                    '<i class="fas fa-percent ml-1"></i> ' + (totalEmployees > 0 ? Math.round((presentToday /
+                        totalEmployees) * 100) : 0) + '% من الإجمالي';
+                document.getElementById('dashCard3Label').innerText = "عملاء الزيارات النشطة";
+                document.getElementById('statTodayClients').innerText = clientsData.length;
+                document.getElementById('dashCard4Label').innerText = "إجمالي الخصومات اليومية";
+                document.getElementById('statReceipts').innerText = totalDeductions + ' ج.م';
+                document.getElementById('statReceiptsSub').innerHTML =
+                    '<i class="fas fa-check-double ml-1"></i> خصومات اليوم';
+                document.getElementById('activityLogTitle').innerText = "نشاطات اليوم الأخيرة";
+                document.getElementById('dashboardActivities').innerHTML =
+                    '<div class="activity-item"><div class="left"><div class="dot" style="background:#22c55e;"></div><div class="text">' +
+                    presentToday +
+                    ' موظف حاضر اليوم</div></div><div class="time">اليوم</div></div>' +
+                    '<div class="activity-item"><div class="left"><div class="dot" style="background:#f59e0b;"></div><div class="text">' +
+                    clientsData.length +
+                    ' عميل في قائمة المتابعة اليومية</div></div><div class="time">اليوم</div></div>' +
+                    '<div class="activity-item"><div class="left"><div class="dot" style="background:#8b5cf6;"></div><div class="text">الخصومات الحالية: ' +
+                    totalDeductions + ' ج.م</div></div><div class="time">اليوم</div></div>';
+            } else {
+                var cumulativeClients = 0;
+                var cumulativeDeductions = 0;
+                historySnapshotsCache.forEach(function(snap) {
+                    if (snap.clients) cumulativeClients += snap.clients.length;
+                    if (snap.employees) {
+                        cumulativeDeductions += snap.employees.reduce(function(sum, e) { return sum + (e.deduction ||
+                            0); }, 0);
+                    }
+                });
+
+                document.getElementById('dashCard1Label').innerText = "الأيام المحفوظة";
+                document.getElementById('statEmployees').innerText = historySnapshotsCache.length;
+                document.getElementById('dashCard2Label').innerText = "حضور الموظفين الحالي";
+                document.getElementById('statAttendance').innerText = presentToday;
+                document.getElementById('statAttendanceSub').innerHTML =
+                    '<i class="fas fa-chart-bar ml-1"></i> حضور اليوم';
+                document.getElementById('dashCard3Label').innerText = "إجمالي العملاء تاريخياً";
+                document.getElementById('statTodayClients').innerText = cumulativeClients + clientsData.length;
+                document.getElementById('dashCard4Label').innerText = "إجمالي الخصومات التاريخية";
+                document.getElementById('statReceipts').innerText = (cumulativeDeductions + totalDeductions) + ' ج.م';
+                document.getElementById('statReceiptsSub').innerHTML =
+                    '<i class="fas fa-dollar-sign ml-1"></i> تراكمي الخصومات';
+                document.getElementById('activityLogTitle').innerText = "ملخص المؤشرات العامة";
+                document.getElementById('dashboardActivities').innerHTML =
+                    '<div class="activity-item"><div class="left"><div class="dot" style="background:#8b5cf6;"></div><div class="text">' +
+                    historySnapshotsCache.length +
+                    ' أيام محفوظة تاريخياً في السجل الشهري</div></div><div class="time">شهرياً</div></div>' +
+                    '<div class="activity-item"><div class="left"><div class="dot" style="background:#22c55e;"></div><div class="text">' +
+                    cumulativeClients +
+                    ' عميل مسجل تاريخياً في اللقطات</div></div><div class="time">شهرياً</div></div>' +
+                    '<div class="activity-item"><div class="left"><div class="dot" style="background:#f59e0b;"></div><div class="text">إجمالي الخصومات المتراكمة: ' +
+                    (cumulativeDeductions + totalDeductions) + ' ج.م</div></div><div class="time">شهرياً</div></div>';
+            }
+        }
+
+        // -------- الموظفين --------
+        function renderEmployees() {
+            var tbody = document.getElementById('employeesTableBody');
+            if (!tbody) return;
+            var noData = document.getElementById('noEmployeesContainer');
+
+            if (!employeesData || employeesData.length === 0) {
+                tbody.innerHTML = '';
+                if (noData) noData.classList.remove('hidden');
+                return;
+            }
+            if (noData) noData.classList.add('hidden');
+
+            tbody.innerHTML = employeesData.map(function(emp, i) {
+                var statusColor = emp.status === 'حاضر' ? 'badge-green' : emp.status === 'غائب' ? 'badge-red' :
+                    'badge-yellow';
+                var deductionDisplay = emp.deduction > 0 ? emp.deduction + ' ج.م' : 'لا يوجد';
+                return '<tr><td style="font-weight:700; color:#94a3b8;">' + (i + 1) +
+                    '</td><td style="text-align:right;"><span class="name-link" onclick="viewEmployeeDetail(' + emp.id +
+                    ')">' + escapeHTML(emp.name) +
+                    '</span></td><td style="text-align:center; color:#64748b;">' + (emp.checkIn || '--') +
+                    '</td><td style="text-align:center;"><span class="badge ' + statusColor + '">' + emp.status +
+                    '</span></td><td style="text-align:center; font-weight:700; ' + (emp.deduction > 0 ?
+                        'color:#ef4444;' : 'color:#94a3b8;') + '">' + deductionDisplay +
+                    '</td><td style="text-align:center;"><div style="display:flex; align-items:center; justify-content:center; gap:0.3rem;"><button class="action-btn edit" onclick="editEmployee(' +
+                    emp.id +
+                    ')" title="تعديل"><i class="fas fa-edit"></i></button><button class="action-btn delete" onclick="confirmDelete(\'employee\', ' +
+                    emp.id + ')" title="حذف"><i class="fas fa-trash"></i></button></div></td></tr>';
+            }).join('');
+        }
+
+        // -------- العملاء --------
+        function renderClients() {
+            var tbody = document.getElementById('clientTableBody');
+            if (!tbody) return;
+            var noData = document.getElementById('noDataContainer');
+
+            if (!clientsData || clientsData.length === 0) {
+                tbody.innerHTML = '';
+                if (noData) noData.classList.remove('hidden');
+                return;
+            }
+            if (noData) noData.classList.add('hidden');
+
+            tbody.innerHTML = clientsData.map(function(client, i) {
+                var badgeClass = 'badge-blue';
+                if (client.status === "تم الحل") badgeClass = 'badge-green';
+                else if (client.status === "في الانتظار") badgeClass = 'badge-amber';
+                return '<tr><td style="font-weight:700; color:#94a3b8;">' + (i + 1) +
+                    '</td><td style="text-align:right; font-weight:700;">' + escapeHTML(client.name) +
+                    '</td><td style="text-align:center; color:#64748b;">' + escapeHTML(client.phone) +
+                    '</td><td style="text-align:center; color:#64748b;">' + escapeHTML(client.reason || '--') +
+                    '</td><td style="text-align:center; font-weight:600;">' + escapeHTML(client.employee || '--') +
+                    '</td><td style="text-align:center;"><span class="badge ' + badgeClass + '">' + escapeHTML(client
+                        .status) +
+                    '</span></td><td style="text-align:center;"><div style="display:flex; align-items:center; justify-content:center; gap:0.3rem;"><button class="action-btn edit" onclick="editClient(' +
+                    client.id +
+                    ')" title="تعديل"><i class="fas fa-edit"></i></button><button class="action-btn delete" onclick="confirmDelete(\'client\', ' +
+                    client.id + ')" title="حذف"><i class="fas fa-trash"></i></button></div></td></tr>';
+            }).join('');
+        }
+
+        // -------- التسويق --------
+        function renderMarketing() {
+            var tbody = document.getElementById('marketingTableBody');
+            if (!tbody) return;
+            var noData = document.getElementById('noMarketingContainer');
+
+            if (!marketingData || marketingData.length === 0) {
+                tbody.innerHTML = '';
+                if (noData) noData.classList.remove('hidden');
+                return;
+            }
+            if (noData) noData.classList.add('hidden');
+
+            tbody.innerHTML = marketingData.map(function(item, i) {
+                var attendanceBadge = item.attendance === 'حضر' ? 'badge-green' : 'badge-red';
+                return '<tr><td style="font-weight:700; color:#94a3b8;">' + (i + 1) +
+                    '</td><td style="text-align:right; font-weight:700;">' + escapeHTML(item.name) +
+                    '</td><td style="text-align:center; color:#64748b;">' + escapeHTML(item.phone) +
+                    '</td><td style="text-align:center; color:#64748b;">' + escapeHTML(item.warranty || '--') +
+                    '</td><td style="text-align:center; color:#64748b;">' + escapeHTML(item.job || '--') +
+                    '</td><td style="text-align:center;"><span class="badge ' + attendanceBadge + '">' + (item
+                        .attendance === 'حضر' ? '✔ حضر' : '✘ لم يحضر') +
+                    '</span></td><td style="text-align:center;"><div style="display:flex; align-items:center; justify-content:center; gap:0.3rem;"><button class="action-btn edit" onclick="editMarketing(' +
+                    item.id +
+                    ')" title="تعديل"><i class="fas fa-edit"></i></button><button class="action-btn delete" onclick="confirmDelete(\'marketing\', ' +
+                    item.id + ')" title="حذف"><i class="fas fa-trash"></i></button></div></td></tr>';
+            }).join('');
+        }
+
+        // ==============================================================
+        // 7. دوال حفظ البيانات في Supabase
+        // ==============================================================
+
+        async function saveEmployees() {
+            try {
+                var dataToSend = employeesData.map(function(emp) {
+                    return {
+                        id: emp.id,
+                        name: emp.name,
+                        job: emp.job,
+                        address: emp.address,
+                        phone: emp.phone,
+                        qualification: emp.qualification,
+                        hireDate: emp.hireDate,
+                        time: emp.checkIn || '08:00',
+                        attendance: emp.status || 'حاضر',
+                        deduction: emp.deduction || 0,
+                        attendanceLog: emp.attendanceLog || []
+                    };
+                });
+                var { error } = await supabase
+                    .from('employees')
+                    .upsert(dataToSend, { onConflict: 'id' });
+                if (error) throw new Error('خطأ في حفظ الموظفين: ' + error.message);
+            } catch (err) {
+                console.error('❌ فشل حفظ الموظفين:', err.message);
+                showToast('❌ ' + err.message, true);
+                throw err;
+            }
+        }
+
+        async function saveClients() {
+            try {
+                var dataToSend = clientsData.map(function(client) {
+                    return {
+                        id: client.id,
+                        name: client.name,
+                        phone: client.phone,
+                        reason: client.reason,
+                        manager: client.employee || '',
+                        problem_solved: client.status || 'في الانتظار',
+                        guarantee: client.guarantee || '',
+                        notes: client.notes || '',
+                        attendance: client.attendance || 'لم يحضر'
+                    };
+                });
+                var { error } = await supabase
+                    .from('customers')
+                    .upsert(dataToSend, { onConflict: 'id' });
+                if (error) throw new Error('خطأ في حفظ العملاء: ' + error.message);
+            } catch (err) {
+                console.error('❌ فشل حفظ العملاء:', err.message);
+                showToast('❌ ' + err.message, true);
+                throw err;
+            }
+        }
+
+        async function saveMarketing() {
+            try {
+                var dataToSend = marketingData.map(function(item) {
+                    return {
+                        id: item.id,
+                        name: item.name,
+                        phone: item.phone,
+                        guarantee: item.warranty || '',
+                        job: item.job || '',
+                        attendance: item.attendance || 'لم يحضر',
+                        day: item.day || '',
+                        date: item.date || '',
+                        receipts: item.receipts || 0,
+                        singles: item.singles || 0,
+                        cxl: item.cxl || 0,
+                        notes: item.notes || '',
+                        created_at: item.created_at || new Date().toISOString()
+                    };
+                });
+                var { error } = await supabase
+                    .from('marketing_daily')
+                    .upsert(dataToSend, { onConflict: 'id' });
+                if (error) throw new Error('خطأ في حفظ سجلات التسويق: ' + error.message);
+            } catch (err) {
+                console.error('❌ فشل حفظ سجلات التسويق:', err.message);
+                showToast('❌ ' + err.message, true);
+                throw err;
+            }
+        }
+
+        // ==============================================================
+        // 8. دوال حفظ اليوم (اللقطة) - مع حفظ إحصائيات التسويق
+        // ==============================================================
+        async function saveCurrentDay(section) {
+            var dayInput, dateInput, btnId;
+            if (section === 'employees') {
+                dayInput = document.getElementById('employeesDayInput');
+                dateInput = document.getElementById('employeesDateInput');
+                btnId = 'saveDayEmployeesBtn';
+            } else if (section === 'clients') {
+                dayInput = document.getElementById('clientsDayInput');
+                dateInput = document.getElementById('clientsDateInput');
+                btnId = 'saveDayClientsBtn';
+            } else if (section === 'marketing') {
+                dayInput = document.getElementById('marketingDayInput');
+                dateInput = document.getElementById('marketingDateInput');
+                btnId = 'saveDayMarketingBtn';
+            } else {
+                return;
+            }
+
+            var day = dayInput.value.trim();
+            var date = dateInput.value.trim();
+            if (!day || !date) {
+                showToast('❌ يرجى إدخال اليوم والتاريخ أولاً', true);
+                return;
+            }
+
+            setButtonLoading(btnId, true);
+
+            try {
+                syncDateFieldsAcrossTabs(day, date);
+                // تحديث الإحصائيات اليدوية من الحقول الحالية
+                markMarketingStatsDirty();
+
+                var snapshotKey = day + ' - ' + date;
+                var snapshot = {
+                    key: snapshotKey,
+                    day: day,
+                    date: date,
+                    employees: JSON.parse(JSON.stringify(employeesData)),
+                    clients: JSON.parse(JSON.stringify(clientsData)),
+                    marketing: JSON.parse(JSON.stringify(marketingData)),
+                    marketing_stats: JSON.parse(JSON.stringify(manualMarketingStats)),
+                    timestamp: Date.now()
+                };
+
+                var { data: existing, error: findErr } = await supabase
+                    .from('marketing_daily')
+                    .select('id')
+                    .eq('key', snapshotKey)
+                    .maybeSingle();
+
+                if (findErr && findErr.code !== 'PGRST116') {
+                    throw new Error('خطأ في البحث عن السجل: ' + findErr.message);
+                }
+
+                var result;
+                if (existing) {
+                    result = await supabase
+                        .from('marketing_daily')
+                        .update({
+                            key: snapshot.key,
+                            day: snapshot.day,
+                            date: snapshot.date,
+                            employees: snapshot.employees,
+                            clients: snapshot.clients,
+                            marketing: snapshot.marketing,
+                            marketing_stats: snapshot.marketing_stats,
+                            timestamp: snapshot.timestamp
+                        })
+                        .eq('id', existing.id);
+                } else {
+                    result = await supabase
+                        .from('marketing_daily')
+                        .insert({
+                            key: snapshot.key,
+                            day: snapshot.day,
+                            date: snapshot.date,
+                            employees: snapshot.employees,
+                            clients: snapshot.clients,
+                            marketing: snapshot.marketing,
+                            marketing_stats: snapshot.marketing_stats,
+                            timestamp: snapshot.timestamp
+                        });
+                }
+
+                if (result.error) throw new Error('خطأ في حفظ اليوم: ' + result.error.message);
+
+                var index = historySnapshotsCache.findIndex(function(s) { return s.key === snapshotKey; });
+                if (index > -1) {
+                    historySnapshotsCache[index] = snapshot;
+                } else {
+                    historySnapshotsCache.unshift(snapshot);
+                }
+
+                renderMonthlyDaysList('employees');
+                renderMonthlyDaysList('clients');
+                renderMonthlyDaysList('marketing');
+                renderDashboard();
+
+                showToast('✅ تم حفظ اللقطة لليوم (' + snapshotKey + ') بنجاح!');
+            } catch (err) {
+                console.error('❌ saveCurrentDay error:', err.message);
+                showToast('❌ ' + err.message, true);
+            } finally {
+                setButtonLoading(btnId, false);
+            }
+        }
+
+        // ==============================================================
+        // 9. دوال CRUD
+        // ==============================================================
+
+        // -------- الموظفين --------
+        function openEmployeeModal(id) {
+            document.getElementById('employeeModal').classList.remove('hidden');
+            if (id) {
+                var emp = employeesData.find(function(e) { return e.id === id; });
+                if (emp) {
+                    document.getElementById('employeeModalTitle').innerHTML =
+                        '<i class="fas fa-user-edit text-blue-500"></i> تعديل بيانات الموظف';
+                    document.getElementById('employeeIdField').value = id;
+                    document.getElementById('empName').value = emp.name;
+                    document.getElementById('empJob').value = emp.job || '';
+                    document.getElementById('empAddress').value = emp.address || '';
+                    document.getElementById('empPhone').value = emp.phone || '';
+                    document.getElementById('empQualification').value = emp.qualification || '';
+                    document.getElementById('empHireDate').value = emp.hireDate || '';
+                    document.getElementById('empCheckIn').value = emp.checkIn || '08:00';
+                    document.getElementById('empStatus').value = emp.status || 'حاضر';
+                    document.getElementById('empDeduction').value = emp.deduction || 0;
+                }
+            } else {
+                document.getElementById('employeeModalTitle').innerHTML =
+                    '<i class="fas fa-user-plus text-blue-600"></i> إضافة موظف جديد';
+                document.getElementById('employeeForm').reset();
+                document.getElementById('employeeIdField').value = '';
+                document.getElementById('empCheckIn').value = '08:00';
+                document.getElementById('empStatus').value = 'حاضر';
+                document.getElementById('empDeduction').value = 0;
+            }
+        }
+
+        function closeEmployeeModal() { document.getElementById('employeeModal').classList.add('hidden'); }
+
+        async function handleEmployeeFormSubmit(event) {
+            event.preventDefault();
+            setButtonLoading('employeeFormSubmitBtn', true);
+
+            try {
+                var id = document.getElementById('employeeIdField').value;
+                var name = document.getElementById('empName').value.trim();
+                var job = document.getElementById('empJob').value.trim();
+                var address = document.getElementById('empAddress').value.trim();
+                var phone = document.getElementById('empPhone').value.trim();
+                var qualification = document.getElementById('empQualification').value.trim();
+                var hireDate = document.getElementById('empHireDate').value;
+                var checkIn = document.getElementById('empCheckIn').value;
+                var status = document.getElementById('empStatus').value;
+                var deduction = parseFloat(document.getElementById('empDeduction').value) || 0;
+
+                if (id) {
+                    var index = employeesData.findIndex(function(e) { return e.id === parseInt(id); });
+                    if (index !== -1) {
+                        employeesData[index] = { ...employeesData[index], name, job, address, phone, qualification,
+                            hireDate, checkIn, status, deduction };
+                        await saveEmployees();
+                        showToast('✅ تم تحديث بيانات الموظف بنجاح!');
+                    }
+                } else {
+                    var newId = employeesData.length > 0 ? Math.max.apply(Math, employeesData.map(function(e) { return e
+                            .id; })) + 1 : 1;
+                    var newEmp = {
+                        id: newId,
+                        name: name,
+                        job: job,
+                        address: address,
+                        phone: phone,
+                        qualification: qualification,
+                        hireDate: hireDate,
+                        checkIn: checkIn,
+                        status: status,
+                        deduction: deduction,
+                        attendanceLog: [{ date: new Date().toISOString().split('T')[0], checkIn: checkIn,
+                            status: status, deduction: deduction }]
+                    };
+                    employeesData.push(newEmp);
+                    await saveEmployees();
+                    showToast('✅ تم إضافة الموظف الجديد بنجاح!');
+                }
+                closeEmployeeModal();
+                renderEmployees();
+                renderDashboard();
+            } catch (err) {
+                console.error('❌ handleEmployeeFormSubmit error:', err.message);
+                showToast('❌ ' + err.message, true);
+            } finally {
+                setButtonLoading('employeeFormSubmitBtn', false);
+            }
+        }
+
+        function editEmployee(id) { openEmployeeModal(id); }
+
+        function viewEmployeeDetail(id) {
+            var emp = employeesData.find(function(e) { return e.id === id; });
+            if (!emp) return;
+            document.getElementById('detailEmployeeName').textContent = emp.name;
+            var container = document.getElementById('employeeDetailContent');
+
+            var totalDays = emp.attendanceLog ? emp.attendanceLog.length : 0;
+            var presentDays = emp.attendanceLog ? emp.attendanceLog.filter(function(d) { return d.status === 'حاضر'; })
+                .length : 0;
+            var absentDays = emp.attendanceLog ? emp.attendanceLog.filter(function(d) { return d.status === 'غائب'; })
+                .length : 0;
+            var totalDeductions = emp.attendanceLog ? emp.attendanceLog.reduce(function(sum, d) { return sum + (d
+                    .deduction || 0); }, 0) : 0;
+
+            container.innerHTML =
+                '<div class="detail-grid">' +
+                '<div class="detail-item"><div class="label">الاسم الكامل</div><div class="value">' + escapeHTML(emp
+                .name) + '</div></div>' +
+                '<div class="detail-item"><div class="label">الوظيفة</div><div class="value">' + escapeHTML(emp.job ||
+                    '--') + '</div></div>' +
+                '<div class="detail-item"><div class="label">العنوان</div><div class="value">' + escapeHTML(emp
+                    .address || '--') + '</div></div>' +
+                '<div class="detail-item"><div class="label">رقم الهاتف</div><div class="value">' + escapeHTML(emp
+                    .phone || '--') + '</div></div>' +
+                '<div class="detail-item"><div class="label">المؤهل الدراسي</div><div class="value">' + escapeHTML(emp
+                    .qualification || '--') + '</div></div>' +
+                '<div class="detail-item"><div class="label">تاريخ التعيين</div><div class="value">' + (emp.hireDate ||
+                    '--') + '</div></div>' +
+                '</div>' +
+                '<div class="detail-stats">' +
+                '<div class="detail-stat"><div class="num blue">' + totalDays +
+                '</div><div class="lbl">إجمالي الأيام</div></div>' +
+                '<div class="detail-stat"><div class="num green">' + presentDays +
+                '</div><div class="lbl">أيام الحضور</div></div>' +
+                '<div class="detail-stat"><div class="num red">' + absentDays +
+                '</div><div class="lbl">أيام الغياب</div></div>' +
+                '<div class="detail-stat"><div class="num yellow">' + totalDeductions +
+                ' ج.م</div><div class="lbl">إجمالي الخصومات</div></div>' +
+                '</div>' +
+                '<div style="margin-top:0.5rem;">' +
+                '<h4 style="font-weight:700; margin-bottom:0.5rem; font-size:0.9rem;">سجل الحضور والانصراف (الكامل)</h4>' +
+                '<div class="table-wrap" style="border:none; padding:0;">' +
+                '<table style="font-size:0.8rem;">' +
+                '<thead><tr><th style="text-align:right;">التاريخ</th><th style="text-align:center;">وقت الحضور</th><th style="text-align:center;">الحالة</th><th style="text-align:center;">الخصم</th></tr></thead>' +
+                '<tbody>' +
+                ((emp.attendanceLog || []).map(function(log) {
+                    var badgeClass = log.status === 'حاضر' ? 'badge-green' : log.status === 'غائب' ?
+                        'badge-red' : 'badge-yellow';
+                    return '<tr><td style="text-align:right;">' + (log.date || '--') +
+                        '</td><td style="text-align:center;">' + (log.checkIn || '--') +
+                        '</td><td style="text-align:center;"><span class="badge ' + badgeClass +
+                        '">' + (log.status || '--') +
+                        '</span></td><td style="text-align:center; ' + (log.deduction > 0 ?
+                            'color:#ef4444; font-weight:700;' : 'color:#94a3b8;') + '">' + (log
+                            .deduction > 0 ? log.deduction + ' ج.م' : '--') + '</td></tr>';
+                }).reverse().join('') ||
+                '<tr><td colspan="4" style="text-align:center; padding:1rem; color:#94a3b8;">لا يوجد سجل حضور بعد</td></tr>') +
+                '</tbody></table></div></div>';
+
+            document.getElementById('employeeDetailModal').classList.remove('hidden');
+        }
+
+        function closeEmployeeDetailModal() { document.getElementById('employeeDetailModal').classList.add('hidden'); }
+
+        // -------- العملاء --------
+        function openClientModal(id) {
+            document.getElementById('clientModal').classList.remove('hidden');
+            if (id) {
+                var client = clientsData.find(function(c) { return c.id === id; });
+                if (client) {
+                    document.getElementById('modalTitle').innerHTML =
+                        '<i class="fas fa-user-edit text-blue-500"></i> تعديل بيانات العميل';
+                    document.getElementById('clientIdField').value = id;
+                    document.getElementById('clientName').value = client.name;
+                    document.getElementById('clientPhone').value = client.phone;
+                    document.getElementById('clientStatus').value = client.status;
+                    document.getElementById('clientReason').value = client.reason || '';
+                    document.getElementById('clientEmployee').value = client.employee || '';
+                }
+            } else {
+                document.getElementById('modalTitle').innerHTML =
+                    '<i class="fas fa-user-plus text-blue-600"></i> إضافة عميل جديد';
+                document.getElementById('clientForm').reset();
+                document.getElementById('clientIdField').value = '';
+                document.getElementById('clientStatus').value = 'في الانتظار';
+            }
+        }
+
+        function closeClientModal() { document.getElementById('clientModal').classList.add('hidden'); }
+
+        async function handleClientFormSubmit(event) {
+            event.preventDefault();
+            setButtonLoading('clientFormSubmitBtn', true);
+
+            try {
+                var id = document.getElementById('clientIdField').value;
+                var name = document.getElementById('clientName').value.trim();
+                var phone = document.getElementById('clientPhone').value.trim();
+                var status = document.getElementById('clientStatus').value;
+                var reason = document.getElementById('clientReason').value.trim();
+                var employee = document.getElementById('clientEmployee').value.trim();
+
+                if (id) {
+                    var index = clientsData.findIndex(function(c) { return c.id === parseInt(id); });
+                    if (index !== -1) { clientsData[index] = { ...clientsData[index], name, phone, status, reason,
+                            employee }; }
+                    await saveClients();
+                    showToast('✅ تم تحديث بيانات العميل بنجاح!');
+                } else {
+                    var newId = clientsData.length > 0 ? Math.max.apply(Math, clientsData.map(function(c) { return c
+                            .id; })) + 1 : 1;
+                    clientsData.push({ id: newId, name: name, phone: phone, status: status, reason: reason,
+                        employee: employee });
+                    await saveClients();
+                    showToast('✅ تم إضافة العميل الجديد بنجاح!');
+                }
+                closeClientModal();
+                renderClients();
+                renderDashboard();
+            } catch (err) {
+                console.error('❌ handleClientFormSubmit error:', err.message);
+                showToast('❌ ' + err.message, true);
+            } finally {
+                setButtonLoading('clientFormSubmitBtn', false);
+            }
+        }
+
+        function editClient(id) { openClientModal(id); }
+
+        // -------- التسويق --------
+        function openMarketingModal(id) {
+            document.getElementById('marketingModal').classList.remove('hidden');
+            if (id) {
+                var item = marketingData.find(function(m) { return m.id === id; });
+                if (item) {
+                    document.getElementById('marketingModalTitle').innerHTML =
+                        '<i class="fas fa-edit text-blue-500"></i> تعديل سجل تسويقي';
+                    document.getElementById('marketingIdField').value = id;
+                    document.getElementById('mktName').value = item.name;
+                    document.getElementById('mktPhone').value = item.phone;
+                    document.getElementById('mktWarranty').value = item.warranty || '';
+                    document.getElementById('mktJob').value = item.job || '';
+                    document.getElementById('mktAttendance').value = item.attendance || 'حضر';
+                }
+            } else {
+                document.getElementById('marketingModalTitle').innerHTML =
+                    '<i class="fas fa-bullhorn text-blue-600"></i> إضافة سجل تسويقي جديد';
+                document.getElementById('marketingForm').reset();
+                document.getElementById('marketingIdField').value = '';
+                document.getElementById('mktAttendance').value = 'حضر';
+            }
+        }
+
+        function closeMarketingModal() { document.getElementById('marketingModal').classList.add('hidden'); }
+
+        async function handleMarketingFormSubmit(event) {
+            event.preventDefault();
+            setButtonLoading('marketingFormSubmitBtn', true);
+
+            try {
+                var id = document.getElementById('marketingIdField').value;
+                var name = document.getElementById('mktName').value.trim();
+                var phone = document.getElementById('mktPhone').value.trim();
+                var warranty = document.getElementById('mktWarranty').value.trim();
+                var job = document.getElementById('mktJob').value.trim();
+                var attendance = document.getElementById('mktAttendance').value;
+
+                if (id) {
+                    var index = marketingData.findIndex(function(m) { return m.id === parseInt(id); });
+                    if (index !== -1) { marketingData[index] = { ...marketingData[index], name, phone, warranty, job,
+                            attendance }; }
+                    await saveMarketing();
+                    showToast('✅ تم تحديث السجل التسويقي بنجاح!');
+                } else {
+                    var newId = marketingData.length > 0 ? Math.max.apply(Math, marketingData.map(function(m) { return m
+                            .id; })) + 1 : 1;
+                    marketingData.push({ id: newId, name: name, phone: phone, warranty: warranty, job: job,
+                        attendance: attendance });
+                    await saveMarketing();
+                    showToast('✅ تم إضافة السجل التسويقي الجديد بنجاح!');
+                }
+                closeMarketingModal();
+                renderMarketing();
+                renderDashboard();
+            } catch (err) {
+                console.error('❌ handleMarketingFormSubmit error:', err.message);
+                showToast('❌ ' + err.message, true);
+            } finally {
+                setButtonLoading('marketingFormSubmitBtn', false);
+            }
+        }
+
+        function editMarketing(id) { openMarketingModal(id); }
+
+        // -------- الحذف --------
+        function confirmDelete(type, id) {
+            deleteType = type;
+            deletingId = id;
+            document.getElementById('deleteConfirmModal').classList.remove('hidden');
+            document.getElementById('confirmDeleteBtn').onclick = executeDelete;
+        }
+
+        async function executeDelete() {
+            var btn = document.getElementById('confirmDeleteBtn');
+            var originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner spinner-sm"></span> جاري...';
+
+            try {
+                if (deleteType === 'employee') {
+                    var { error } = await supabase.from('employees').delete().eq('id', deletingId);
+                    if (error) throw new Error('خطأ في حذف الموظف: ' + error.message);
+                    employeesData = employeesData.filter(function(e) { return e.id !== deletingId; });
+                    renderEmployees();
+                    showToast('🗑️ تم حذف الموظف بنجاح');
+                } else if (deleteType === 'client') {
+                    var { error } = await supabase.from('customers').delete().eq('id', deletingId);
+                    if (error) throw new Error('خطأ في حذف العميل: ' + error.message);
+                    clientsData = clientsData.filter(function(c) { return c.id !== deletingId; });
+                    renderClients();
+                    showToast('🗑️ تم حذف العميل بنجاح');
+                } else if (deleteType === 'marketing') {
+                    var { error } = await supabase.from('marketing_daily').delete().eq('id', deletingId);
+                    if (error) throw new Error('خطأ في حذف السجل التسويقي: ' + error.message);
+                    marketingData = marketingData.filter(function(m) { return m.id !== deletingId; });
+                    renderMarketing();
+                    showToast('🗑️ تم حذف السجل التسويقي بنجاح');
+                }
+                closeDeleteModal();
+                renderDashboard();
+            } catch (err) {
+                console.error('❌ executeDelete error:', err.message);
+                showToast('❌ ' + err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteConfirmModal').classList.add('hidden');
+            deletingId = null;
+            deleteType = null;
+        }
+
+        // ==============================================================
+        // 10. دوال التقارير الشهرية - تعرض الإحصائيات أيضاً
+        // ==============================================================
+        function renderMonthlyDaysList(sectionId) {
+            var listContainer = document.getElementById(sectionId + 'MonthlyDaysList');
+            if (!listContainer) return;
+
+            var searchInput = document.getElementById(sectionId + 'MonthlySearch');
+            var searchTerm = (searchInput ? searchInput.value : '').toLowerCase();
+            listContainer.innerHTML = '';
+
+            var records = historySnapshotsCache;
+            if (!records || records.length === 0) {
+                listContainer.innerHTML =
+                    '<div class="p-4 text-center text-xs text-gray-400">لا توجد أيام محفوظة بعد</div>';
+                return;
+            }
+
+            var filtered = records.filter(function(rec) {
+                return rec.key && (rec.key.toLowerCase().includes(searchTerm) ||
+                    rec.day.toLowerCase().includes(searchTerm) ||
+                    rec.date.toLowerCase().includes(searchTerm));
+            });
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML =
+                    '<div class="p-4 text-center text-xs text-gray-400">لا توجد أيام تطابق البحث</div>';
+                return;
+            }
+
+            filtered.forEach(function(rec) {
+                var key = rec.key;
+                var isSelected = selectedMonthlyDays[sectionId] === key;
+                var activeClass = isSelected ? 'selected' : '';
+                listContainer.innerHTML +=
+                    '<div class="day-sidebar-item ' + activeClass + '" onclick="selectMonthlyDay(\'' + sectionId +
+                    '\', \'' + escapeHTML(key) +
+                    '\')"><span><i class="fas fa-calendar-day mr-1"></i> ' + escapeHTML(key) +
+                    '</span><i class="fas fa-chevron-left text-xs opacity-60"></i></div>';
+            });
+
+            if (!selectedMonthlyDays[sectionId] && filtered.length > 0) {
+                selectMonthlyDay(sectionId, filtered[0].key);
+            }
+        }
+
+        function selectMonthlyDay(sectionId, key) {
+            selectedMonthlyDays[sectionId] = key;
+
+            var parent = document.getElementById(sectionId + 'MonthlyDaysList');
+            if (parent) {
+                var items = parent.getElementsByClassName('day-sidebar-item');
+                for (var i = 0; i < items.length; i++) {
+                    items[i].classList.remove('selected');
+                    if (items[i].textContent.includes(key)) {
+                        items[i].classList.add('selected');
+                    }
+                }
+            }
+
+            var record = historySnapshotsCache.find(function(s) { return s.key === key; });
+            if (!record) {
+                showToast('❌ لم يتم العثور على هذا اليوم', true);
+                return;
+            }
+
+            if (sectionId === 'employees') {
+                populateEmployeesMonthlyTable(record);
+            } else if (sectionId === 'clients') {
+                populateClientsMonthlyTable(record);
+            } else if (sectionId === 'marketing') {
+                populateMarketingMonthlyTable(record);
+            }
+        }
+
+        function populateEmployeesMonthlyTable(snap) {
+            var tbody = document.getElementById('employeesMonthlyTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            var list = snap.employees || [];
+            if (list.length === 0) {
+                tbody.innerHTML =
+                    '<tr><td colspan="5" class="text-center p-8 text-gray-400">لا توجد سجلات موظفين في هذا اليوم المحفوظ</td></tr>';
+                return;
+            }
+
+            list.forEach(function(emp, index) {
+                var statusColor = emp.status === 'حاضر' ? 'badge-green' : emp.status === 'غائب' ? 'badge-red' :
+                    'badge-yellow';
+                var deductionDisplay = emp.deduction > 0 ? emp.deduction + ' ج.م' : 'لا يوجد';
+                tbody.innerHTML += '<tr><td style="font-weight:700; color:#94a3b8;">' + (index + 1) +
+                    '</td><td style="text-align:right; font-weight:700;">' + escapeHTML(emp.name) +
+                    '</td><td style="text-align:center; color:#64748b;">' + (emp.checkIn || '--') +
+                    '</td><td style="text-align:center;"><span class="badge ' + statusColor + '">' + emp.status +
+                    '</span></td><td style="text-align:center; font-weight:700; ' + (emp.deduction > 0 ?
+                        'color:#ef4444;' : 'color:#94a3b8;') + '">' + deductionDisplay + '</td></tr>';
+            });
+        }
+
+        function populateClientsMonthlyTable(snap) {
+            var tbody = document.getElementById('clientsMonthlyTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            var list = snap.clients || [];
+            if (list.length === 0) {
+                tbody.innerHTML =
+                    '<tr><td colspan="6" class="text-center p-8 text-gray-400">لا توجد سجلات عملاء في هذا اليوم المحفوظ</td></tr>';
+                return;
+            }
+
+            list.forEach(function(client, index) {
+                var badgeClass = 'badge-blue';
+                if (client.status === "تم الحل") badgeClass = 'badge-green';
+                else if (client.status === "في الانتظار") badgeClass = 'badge-amber';
+                tbody.innerHTML += '<tr><td style="font-weight:700; color:#94a3b8;">' + (index + 1) +
+                    '</td><td style="text-align:right; font-weight:700;">' + escapeHTML(client.name) +
+                    '</td><td style="text-align:center; color:#64748b;">' + escapeHTML(client.phone) +
+                    '</td><td style="text-align:center; color:#64748b;">' + escapeHTML(client.reason || '--') +
+                    '</td><td style="text-align:center; font-weight:600;">' + escapeHTML(client.employee || '--') +
+                    '</td><td style="text-align:center;"><span class="badge ' + badgeClass + '">' + escapeHTML(client
+                        .status) + '</span></td></tr>';
+            });
+        }
+
+        // تعديل دالة عرض الجدول الشهري للتسويق – لتظهر الإحصائيات في الكروت الزرقاء
+        function populateMarketingMonthlyTable(snap) {
+            var tbody = document.getElementById('marketingMonthlyTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            var list = snap.marketing || [];
+            if (list.length === 0) {
+                tbody.innerHTML =
+                    '<tr><td colspan="6" class="text-center p-8 text-gray-400">لا توجد سجلات تسويقية في هذا اليوم المحفوظ</td></tr>';
+            } else {
+                list.forEach(function(item, index) {
+                    var attendanceBadge = item.attendance === 'حضر' ? 'badge-green' : 'badge-red';
+                    tbody.innerHTML += '<tr><td style="font-weight:700; color:#94a3b8;">' + (index + 1) +
+                        '</td><td style="text-align:right; font-weight:700;">' + escapeHTML(item.name) +
+                        '</td><td style="text-align:center; color:#64748b;">' + escapeHTML(item.phone) +
+                        '</td><td style="text-align:center; color:#64748b;">' + escapeHTML(item.warranty || '--') +
+                        '</td><td style="text-align:center; color:#64748b;">' + escapeHTML(item.job || '--') +
+                        '</td><td style="text-align:center;"><span class="badge ' + attendanceBadge + '">' + (item
+                            .attendance === 'حضر' ? '✔ حضر' : '✘ لم يحضر') + '</span></td></tr>';
+                });
+            }
+
+            // 🔥 عرض الإحصائيات في الكروت الزرقاء
+            if (snap.marketing_stats) {
+                var stats = snap.marketing_stats;
+                document.getElementById('mktStatReceiptsInput').value = stats.receipts || 0;
+                document.getElementById('mktStatSinglesInput').value = stats.singles || 0;
+                document.getElementById('mktStatAttendanceInput').value = stats.attendance || 0;
+                document.getElementById('mktStatCKXInput').value = stats.cxl || 0;
+                // تحديث المتغير العام ليحاكي الأرقام المعروضة
+                manualMarketingStats = {
+                    receipts: stats.receipts || 0,
+                    singles: stats.singles || 0,
+                    attendance: stats.attendance || 0,
+                    cxl: stats.cxl || 0
+                };
+            }
+        }
+
+        function searchMonthlyDays(sectionId) {
+            renderMonthlyDaysList(sectionId);
+        }
+
+        // ==============================================================
+        // 11. دوال التسويق اليدوي
+        // ==============================================================
+        function markMarketingStatsDirty() {
+            manualMarketingStats.receipts = parseInt(document.getElementById('mktStatReceiptsInput').value) || 0;
+            manualMarketingStats.singles = parseInt(document.getElementById('mktStatSinglesInput').value) || 0;
+            manualMarketingStats.attendance = parseInt(document.getElementById('mktStatAttendanceInput').value) || 0;
+            manualMarketingStats.cxl = parseInt(document.getElementById('mktStatCKXInput').value) || 0;
+        }
+
+        function updateMarketingStatsInputsUI() {
+            document.getElementById('mktStatReceiptsInput').value = manualMarketingStats.receipts;
+            document.getElementById('mktStatSinglesInput').value = manualMarketingStats.singles;
+            document.getElementById('mktStatAttendanceInput').value = manualMarketingStats.attendance;
+            document.getElementById('mktStatCKXInput').value = manualMarketingStats.cxl;
+        }
+
+        // ==============================================================
+        // 12. دوال التنقل والواجهة
+        // ==============================================================
+
+        function showSection(sectionId, element) {
+            document.querySelectorAll('.content-section').forEach(function(section) { section.classList.add('hidden'); });
+            document.getElementById(sectionId).classList.remove('hidden');
+
+            var titles = {
+                'dashboard': 'لوحة التحكم والمؤشرات',
+                'employees': 'إدارة الموظفين والمهام',
+                'clients': 'إدارة شؤون العملاء والزيارات',
+                'marketing': 'إدارة سجلات التسويق',
+                'security': 'الأمان - تغيير كلمة المرور'
+            };
+            document.getElementById('pageTitle').innerText = titles[sectionId] || 'نظام إدارة Sky';
+
+            document.querySelectorAll('.sidebar-btn').forEach(function(btn) { btn.classList.remove('active'); });
+            if (element) {
+                element.classList.add('active');
+            } else {
+                var btn = document.querySelector('.sidebar-btn[data-section="' + sectionId + '"]');
+                if (btn) btn.classList.add('active');
+            }
+            closeSidebar();
+        }
+
+        function setSectionPeriod(sectionId, period) {
+            activePeriods[sectionId] = period;
+            var tabDaily = document.getElementById(sectionId + '-tab-daily');
+            var tabMonthly = document.getElementById(sectionId + '-tab-monthly');
+
+            if (period === 'daily') {
+                if (tabDaily) tabDaily.className = 'active';
+                if (tabMonthly) tabMonthly.className = '';
+
+                if (sectionId === 'employees') {
+                    document.getElementById('employeesDailyView').classList.remove('hidden');
+                    document.getElementById('employeesMonthlyView').classList.add('hidden');
+                } else if (sectionId === 'clients') {
+                    document.getElementById('clientsDailyView').classList.remove('hidden');
+                    document.getElementById('clientsMonthlyView').classList.add('hidden');
+                } else if (sectionId === 'marketing') {
+                    document.getElementById('marketingDailyView').classList.remove('hidden');
+                    document.getElementById('marketingMonthlyView').classList.add('hidden');
+                    // عند العودة للعرض اليومي، نعيد الأرقام الحالية من manualMarketingStats
+                    updateMarketingStatsInputsUI();
+                }
+            } else {
+                if (tabMonthly) tabMonthly.className = 'active';
+                if (tabDaily) tabDaily.className = '';
+
+                if (sectionId === 'employees') {
+                    document.getElementById('employeesDailyView').classList.add('hidden');
+                    document.getElementById('employeesMonthlyView').classList.remove('hidden');
+                    renderMonthlyDaysList('employees');
+                } else if (sectionId === 'clients') {
+                    document.getElementById('clientsDailyView').classList.add('hidden');
+                    document.getElementById('clientsMonthlyView').classList.remove('hidden');
+                    renderMonthlyDaysList('clients');
+                } else if (sectionId === 'marketing') {
+                    document.getElementById('marketingDailyView').classList.add('hidden');
+                    document.getElementById('marketingMonthlyView').classList.remove('hidden');
+                    renderMonthlyDaysList('marketing');
+                }
+            }
+
+            if (sectionId === 'dashboard') renderDashboard();
+            if (sectionId === 'employees' && period === 'daily') renderEmployees();
+            if (sectionId === 'clients' && period === 'daily') renderClients();
+            if (sectionId === 'marketing' && period === 'daily') renderMarketing();
+        }
+
+        function searchEmployees() { renderEmployees(); }
+
+        function toggleSidebar(open) {
+            var sidebar = document.getElementById('sidebar');
+            var overlay = document.getElementById('sidebarOverlay');
+            if (open) {
+                sidebar.classList.add('open');
+                overlay.classList.add('open');
+            } else {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('open');
+            }
+        }
+
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('open');
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('sky_dark', document.documentElement.classList.contains('dark') ? '1' : '0');
+        }
+
+        function setupDefaultDayDate() {
+            if (localStorage.getItem('sky_dark') === '1') {
+                document.documentElement.classList.add('dark');
+            } else if (localStorage.getItem('sky_dark') === '0') {
+                document.documentElement.classList.remove('dark');
+            }
+
+            var today = new Date();
+            var daysOfWeek = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            var months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر',
+                'ديسمبر'
+            ];
+            var dayStr = daysOfWeek[today.getDay()];
+            var dateStr = today.getDate() + ' ' + months[today.getMonth()] + ' ' + today.getFullYear();
+            syncDateFieldsAcrossTabs(dayStr, dateStr);
+        }
+
+        function syncDateFieldsAcrossTabs(day, date) {
+            ['marketingDayInput', 'employeesDayInput', 'clientsDayInput'].forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) el.value = day;
+            });
+            ['marketingDateInput', 'employeesDateInput', 'clientsDateInput'].forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) el.value = date;
+            });
+        }
+
+        // ==============================================================
+        // 13. دوال تغيير كلمة المرور (صفحة الأمان)
+        // ==============================================================
+        function handlePasswordChange(event) {
+            event.preventDefault();
+            var current = document.getElementById('currentPassword').value.trim();
+            var newPass = document.getElementById('newPassword').value.trim();
+            var confirmPass = document.getElementById('confirmNewPassword').value.trim();
+            var errorEl = document.getElementById('passwordChangeError');
+            var btn = document.getElementById('changePasswordBtn');
+
+            errorEl.style.display = 'none';
+            errorEl.classList.remove('show');
+
+            if (!current || !newPass || !confirmPass) {
+                errorEl.textContent = '❌ يرجى ملء جميع الحقول.';
+                errorEl.style.display = 'block';
+                errorEl.classList.add('show');
+                return;
+            }
+
+            if (current !== getStoredPassword()) {
+                errorEl.textContent = '❌ كلمة المرور الحالية غير صحيحة.';
+                errorEl.style.display = 'block';
+                errorEl.classList.add('show');
+                return;
+            }
+
+            if (newPass.length < 4) {
+                errorEl.textContent = '❌ كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل.';
+                errorEl.style.display = 'block';
+                errorEl.classList.add('show');
+                return;
+            }
+
+            if (newPass !== confirmPass) {
+                errorEl.textContent = '❌ كلمة المرور الجديدة وتأكيدها غير متطابقين.';
+                errorEl.style.display = 'block';
+                errorEl.classList.add('show');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner spinner-sm"></span> جاري الحفظ...';
+
+            setTimeout(function() {
+                setStoredPassword(newPass);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-save"></i> حفظ التغييرات';
+                document.getElementById('currentPassword').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmNewPassword').value = '';
+                showToast('✅ تم تغيير كلمة المرور بنجاح!');
+            }, 500);
+        }
+
+        // ==============================================================
+        // 14. تشغيل التطبيق
+        // ==============================================================
+        window.addEventListener('DOMContentLoaded', function() {
+            if (isLoggedIn()) {
+                hideLoginScreen();
+                loadAllData();
+            } else {
+                showLoginScreen();
+            }
+
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768) { closeSidebar(); }
+            });
+        });
+
+        // ==============================================================
+        // 15. تصدير الدوال للاستخدام في HTML
+        // ==============================================================
+        window.showSection = showSection;
+        window.setSectionPeriod = setSectionPeriod;
+        window.searchEmployees = searchEmployees;
+        window.saveCurrentDay = saveCurrentDay;
+        window.searchMonthlyDays = searchMonthlyDays;
+        window.openEmployeeModal = openEmployeeModal;
+        window.closeEmployeeModal = closeEmployeeModal;
+        window.handleEmployeeFormSubmit = handleEmployeeFormSubmit;
+        window.editEmployee = editEmployee;
+        window.viewEmployeeDetail = viewEmployeeDetail;
+        window.closeEmployeeDetailModal = closeEmployeeDetailModal;
+        window.openClientModal = openClientModal;
+        window.closeClientModal = closeClientModal;
+        window.handleClientFormSubmit = handleClientFormSubmit;
+        window.editClient = editClient;
+        window.openMarketingModal = openMarketingModal;
+        window.closeMarketingModal = closeMarketingModal;
+        window.handleMarketingFormSubmit = handleMarketingFormSubmit;
+        window.editMarketing = editMarketing;
+        window.confirmDelete = confirmDelete;
+        window.closeDeleteModal = closeDeleteModal;
+        window.toggleSidebar = toggleSidebar;
+        window.toggleDarkMode = toggleDarkMode;
+        window.handleLogout = handleLogout;
+        window.markMarketingStatsDirty = markMarketingStatsDirty;
+        window.selectMonthlyDay = selectMonthlyDay;
+        window.handleLogin = handleLogin;
+        window.handlePasswordChange = handlePasswordChange;
+    </script>
+
+</body>
+</html>
